@@ -229,61 +229,61 @@
       "deliverable": "Gear Involute DFM, Backlash Analysis Report, Functional Actuator",
       "showcaseImages": [
         {
-          "src": "assets/images/wellness_showcase_1.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_1.webp",
           "alt": "Apex Mountain Gear Mechanism & Carbon Lever",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_2.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_2.webp",
           "alt": "Indexing Pawl Tooth Engagement Engineering Draft",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_3.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_3.webp",
           "alt": "High-Impact Stress Finite Element Simulation",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_4.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_4.webp",
           "alt": "Wellness Journey Overview 4",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_5.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_5.webp",
           "alt": "Wellness Journey Overview 5",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_6.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_6.webp",
           "alt": "Wellness Journey Overview 6",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_7.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_7.webp",
           "alt": "Wellness Journey Overview 7",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_8.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_8.webp",
           "alt": "Wellness Journey Overview 8",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_9.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_9.webp",
           "alt": "Wellness Journey Overview 9",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/wellness_showcase_10.webp",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/wellness_showcase_10.webp",
           "alt": "Wellness Journey Overview 10",
           "isVideo": false,
           "mediaType": "image"
@@ -1552,7 +1552,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-13T16:47:20.747Z",
+  "updatedAt": "2026-12-13T16:50:02.868Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
