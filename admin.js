@@ -44,13 +44,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 /* ==========================================================================
    PERSISTENT INDEXEDDB MEDIA UPLOADER & RESOLVER
    ========================================================================== */
+function cleanAdminMediaVal(val) {
+  if (!val || typeof val !== 'string') return '';
+  if (val.startsWith('data:image/svg+xml') && (val.includes('width="1"') || val.includes("viewBox='0 0 1 1'") || val.includes('viewBox="0 0 1 1"'))) {
+    return '';
+  }
+  return val.trim();
+}
+
 function resolveMediaAdmin(src) {
   if (!src) return '';
   if (typeof src !== 'string') return src;
-  if (src.startsWith('idb://') && window.PortfolioMediaDB) {
-    return window.PortfolioMediaDB.resolveUrlSync(src);
+  const cleaned = cleanAdminMediaVal(src);
+  if (!cleaned) return '';
+  if (cleaned.startsWith('idb://') && window.PortfolioMediaDB) {
+    return window.PortfolioMediaDB.resolveUrlSync(cleaned);
   }
-  return src;
+  return cleaned;
 }
 
 function generateFastCardDataUrl(fileOrBlob, maxDim = 900, quality = 0.80) {
@@ -2989,6 +2999,10 @@ function renderProjectsTable() {
     const isFirst = (idx === 0);
     const isLast = (idx === filtered.length - 1);
     const tr = document.createElement('tr');
+    const cleanVid = cleanAdminMediaVal(p.video) || cleanAdminMediaVal(p.videoUrl);
+    const cleanImg = cleanAdminMediaVal(p.image);
+    const cleanMob = cleanAdminMediaVal(p.mobileImage) || cleanAdminMediaVal(p.mobileThumbnail);
+    const showVideoThumb = Boolean((p.mediaType === 'video' && cleanVid) || (cleanVid && p.mediaType !== 'image'));
     tr.innerHTML = `
       <td style="text-align: center;">
         <div class="reorder-group">
@@ -2998,12 +3012,12 @@ function renderProjectsTable() {
       </td>
       <td>
         <div style="position:relative; width:48px; height:48px; border-radius:10px; overflow:hidden; background:#0F172A; display:inline-block;">
-        ${((p.mediaType === 'video' && (p.video || p.videoUrl)) || ((p.video || p.videoUrl) && p.mediaType !== 'image'))
-          ? `<video src="${resolveMediaAdmin(p.video || p.videoUrl)}" autoplay muted loop playsinline style="width:100%; height:100%; object-fit:cover; display:block;"></video>
+        ${showVideoThumb
+          ? `<video src="${resolveMediaAdmin(cleanVid)}" autoplay muted loop playsinline style="width:100%; height:100%; object-fit:cover; display:block;"></video>
              <span style="position:absolute; bottom:2px; right:2px; background:rgba(0,0,0,0.75); color:#fff; font-size:8px; font-weight:700; padding:1px 3px; border-radius:3px;">VID</span>`
-          : `<img src="${resolveMediaAdmin(p.image) || 'assets/images/work_luma.jpg'}" alt="${p.shortTitle}" class="table-thumb" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.src='assets/images/work_luma.jpg'">`
+          : `<img src="${resolveMediaAdmin(cleanImg) || 'assets/images/work_luma.jpg'}" alt="${p.shortTitle}" class="table-thumb" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.src='assets/images/work_luma.jpg'">`
         }
-        ${(p.mobileImage || p.mobileThumbnail) ? `<span title="Custom Mobile Thumbnail Configured" style="position:absolute; top:2px; left:2px; background:rgba(30,144,255,0.9); color:#fff; font-size:8px; font-weight:700; padding:1px 3px; border-radius:3px;">📱</span>` : ''}
+        ${cleanMob ? `<span title="Custom Mobile Thumbnail Configured" style="position:absolute; top:2px; left:2px; background:rgba(30,144,255,0.9); color:#fff; font-size:8px; font-weight:700; padding:1px 3px; border-radius:3px;">📱</span>` : ''}
         ${(p.showCoverTitle === false || p.coverTitle === false) ? `<span title="Cover Title Disabled" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.85); color:#fff; font-size:8px; font-weight:700; padding:1px 3px; border-radius:3px;">⊘T</span>` : ''}
         ${p.showShowcaseHeader === false ? `<span title="Showcase Header Disabled" style="position:absolute; bottom:2px; left:2px; background:rgba(220,38,38,0.85); color:#fff; font-size:8px; font-weight:700; padding:1px 3px; border-radius:3px;">⊘H</span>` : ''}
         ${p.showVerticalSection === false ? `<span title="9:16 Section Disabled" style="position:absolute; bottom:2px; right:2px; background:rgba(220,38,38,0.85); color:#fff; font-size:8px; font-weight:700; padding:1px 3px; border-radius:3px;">⊘V</span>` : ''}
@@ -3332,8 +3346,10 @@ function openProjectModal(projectToEdit = null) {
     setVal('fieldProjShortTitle', projectToEdit.shortTitle || '');
     setVal('fieldProjTitle', projectToEdit.title || '');
     setVal('fieldProjTag', projectToEdit.tag || '');
-    setVal('fieldProjImage', projectToEdit.image || '');
-    setVal('fieldProjVideo', projectToEdit.video || projectToEdit.videoUrl || '');
+    const cleanProjImg = cleanAdminMediaVal(projectToEdit.image);
+    const cleanProjVid = cleanAdminMediaVal(projectToEdit.video) || cleanAdminMediaVal(projectToEdit.videoUrl);
+    setVal('fieldProjImage', cleanProjImg);
+    setVal('fieldProjVideo', cleanProjVid);
 
     // Card descriptions & brief (edited in Section 1)
     const pDesc1 = projectToEdit.desc1 || (projectToEdit.content && projectToEdit.content.desc1) || (projectToEdit.description ? projectToEdit.description.split('\n\n')[0] : '') || projectToEdit.shortDesc || '';
@@ -3359,17 +3375,17 @@ function openProjectModal(projectToEdit = null) {
     renderProjectFeatureSlots(activeFeatures);
 
     const preview = document.getElementById('fieldProjThumbPreview');
-    if (preview && projectToEdit.image) preview.src = resolveMediaAdmin(projectToEdit.image);
+    if (preview) preview.src = cleanProjImg ? resolveMediaAdmin(cleanProjImg) : 'assets/images/work_luma.jpg';
 
-    const mobImgVal = projectToEdit.mobileImage || projectToEdit.mobileThumbnail || '';
+    const mobImgVal = cleanAdminMediaVal(projectToEdit.mobileImage) || cleanAdminMediaVal(projectToEdit.mobileThumbnail);
     setVal('fieldProjMobileImage', mobImgVal);
     if (window.updateMobileThumbUI) window.updateMobileThumbUI(mobImgVal);
 
     const vidPreview = document.getElementById('fieldProjVideoPreview');
-    const existingVid = projectToEdit.video || projectToEdit.videoUrl || '';
+    const existingVid = cleanProjVid;
     if (vidPreview) {
       const resVid = resolveMediaAdmin(existingVid);
-      vidPreview.src = resVid;
+      vidPreview.src = resVid || '';
       if (resVid) {
         vidPreview.muted = true;
         vidPreview.play().catch(() => {});
@@ -3596,9 +3612,10 @@ function saveProjectRecord() {
 
   const showcaseImages = getImagesFromContainer('overviewImagesContainer', shortTitle, 'Overview');
   const processImages = getImagesFromContainer('processImagesContainer', shortTitle, 'Process');
-  const fallbackMainImg = document.getElementById('fieldProjImage').value.trim() || 'assets/images/work_luma.jpg';
-  const mobileImgVal = document.getElementById('fieldProjMobileImage') ? document.getElementById('fieldProjMobileImage').value.trim() : '';
-  const videoDemoVal = document.getElementById('fieldProjVideo') ? document.getElementById('fieldProjVideo').value.trim() : '';
+  const rawMainImg = cleanAdminMediaVal(document.getElementById('fieldProjImage')?.value || '');
+  const fallbackMainImg = rawMainImg || ((showcaseImages.length > 0 && !showcaseImages[0].isVideo) ? showcaseImages[0].src : 'assets/images/work_luma.jpg');
+  const mobileImgVal = document.getElementById('fieldProjMobileImage') ? cleanAdminMediaVal(document.getElementById('fieldProjMobileImage').value) : '';
+  const videoDemoVal = document.getElementById('fieldProjVideo') ? cleanAdminMediaVal(document.getElementById('fieldProjVideo').value) : '';
   const projMediaTypeVal = document.querySelector('input[name="projMediaType"]:checked')?.value || (videoDemoVal ? 'video' : 'image');
   const projWavesVal = document.getElementById('projWavesDisabled')?.checked ? false : true;
   const projViewResearchVal = document.getElementById('projViewResearchDisabled')?.checked ? false : true;
@@ -3661,15 +3678,13 @@ function saveProjectRecord() {
     verticalSectionTitle: projVerticalTitleVal,
     verticalSectionSubtitle: projVerticalSubtitleVal,
     verticalSectionTag: projVerticalTagVal,
-    image: (showcaseImages.length > 0 && !showcaseImages[0].isVideo && (fallbackMainImg === 'assets/images/work_luma.jpg' || !fallbackMainImg))
-      ? showcaseImages[0].src
-      : fallbackMainImg,
+    image: fallbackMainImg,
     mobileImage: mobileImgVal,
     mobileThumbnail: mobileImgVal,
-    video: (showcaseImages.length > 0 && showcaseImages[0].isVideo && !videoDemoVal)
+    video: (projMediaTypeVal === 'video' && !videoDemoVal && showcaseImages.length > 0 && showcaseImages[0].isVideo)
       ? showcaseImages[0].src
       : videoDemoVal,
-    videoUrl: (showcaseImages.length > 0 && showcaseImages[0].isVideo && !videoDemoVal)
+    videoUrl: (projMediaTypeVal === 'video' && !videoDemoVal && showcaseImages.length > 0 && showcaseImages[0].isVideo)
       ? showcaseImages[0].src
       : videoDemoVal,
     desc1: desc1Val,

@@ -591,7 +591,9 @@
     const videoSrc = isSlideVideo ? (sec.video || (isMediaVideo(sec.image) ? sec.image : (isMediaVideo(bgImage) ? bgImage : ''))) : '';
 
     // 2. Render pure full-screen media layer matching the main screen (NO black layer)
-    const mobileThumbSrc = (idx === 0 && (project.mobileImage || project.mobileThumbnail)) ? (project.mobileImage || project.mobileThumbnail) : '';
+    const rawMobThumb = (idx === 0) ? (project.mobileImage || project.mobileThumbnail || '') : '';
+    const isSpacerSvgMob = typeof rawMobThumb === 'string' && rawMobThumb.startsWith('data:image/svg+xml') && (rawMobThumb.includes('width="1"') || rawMobThumb.includes("viewBox='0 0 1 1'") || rawMobThumb.includes('viewBox="0 0 1 1"'));
+    const mobileThumbSrc = isSpacerSvgMob ? '' : rawMobThumb;
     const mediaMarkup = videoSrc
       ? `<video class="slide-bg-video" autoplay muted loop playsinline webkit-playsinline src="${escapeHtml(resolveMediaUrl(videoSrc))}"></video>`
       : (mobileThumbSrc

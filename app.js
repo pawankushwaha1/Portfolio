@@ -1579,28 +1579,40 @@ function buildProjectCardHtml(pr) {
     `
     : '';
 
-  const resolveMedia = (src) => (window.PortfolioMediaDB ? window.PortfolioMediaDB.resolveUrlSync(src) : src) || '';
+  const isSpacerSvg = (val) => typeof val === 'string' && val.startsWith('data:image/svg+xml') && (val.includes('width="1"') || val.includes("viewBox='0 0 1 1'") || val.includes('viewBox="0 0 1 1"'));
+  const cleanMediaVal = (val) => (!val || isSpacerSvg(val)) ? '' : val;
+  const resolveMedia = (src) => {
+    const cleaned = cleanMediaVal(src);
+    if (!cleaned) return '';
+    return (window.PortfolioMediaDB ? window.PortfolioMediaDB.resolveUrlSync(cleaned) : cleaned) || '';
+  };
   const isMediaVidCheck = (item) => (window.PortfolioData && typeof window.PortfolioData.isMediaVideo === 'function')
     ? window.PortfolioData.isMediaVideo(item)
     : Boolean(item && (typeof item === 'object' ? (item.isVideo || item.mediaType === 'video') : (/\.(mp4|webm|mov|m4v|ogv|ogg)($|\?|#)/i.test(String(item)) || String(item).includes('/video/upload/'))));
 
   const firstShowcase = pr.showcaseImages && pr.showcaseImages[0];
-  const firstShowcaseSrc = typeof firstShowcase === 'string' ? firstShowcase : (firstShowcase?.src || firstShowcase?.url || '');
-  const firstShowcaseIsVid = firstShowcase && (firstShowcase.isVideo || firstShowcase.mediaType === 'video' || isMediaVidCheck(firstShowcaseSrc));
+  const firstShowcaseSrc = cleanMediaVal(typeof firstShowcase === 'string' ? firstShowcase : (firstShowcase?.src || firstShowcase?.url || ''));
+  const firstShowcaseIsVid = Boolean(firstShowcaseSrc && (firstShowcase.isVideo || firstShowcase.mediaType === 'video' || isMediaVidCheck(firstShowcaseSrc)));
 
-  const rawImageSrc = (!firstShowcaseIsVid && firstShowcaseSrc) || pr.image || 'assets/images/card_kinetic_showcase.jpg';
-  const imageSrc = resolveMedia(rawImageSrc);
-  const rawMobileImageSrc = pr.mobileImage || pr.mobileThumbnail || '';
+  // Always prioritize Card Desktop Image (pr.image from Card Media & Visual Cover) over case study slides
+  const rawImageSrc = cleanMediaVal(pr.image) || (!firstShowcaseIsVid && firstShowcaseSrc) || 'assets/images/card_kinetic_showcase.jpg';
+  const imageSrc = resolveMedia(rawImageSrc) || 'assets/images/card_kinetic_showcase.jpg';
+  const rawMobileImageSrc = cleanMediaVal(pr.mobileImage) || cleanMediaVal(pr.mobileThumbnail) || '';
   const mobileImageSrc = rawMobileImageSrc ? resolveMedia(rawMobileImageSrc) : '';
   const slug = pr.slug || pr.id;
   const navUrl = getProjectNavUrl(pr);
   const route = pr.route || navUrl;
-  const rawProjVid = pr.video || pr.videoUrl || (firstShowcaseIsVid ? firstShowcaseSrc : '') || '';
+  const explicitCardVid = cleanMediaVal(pr.video) || cleanMediaVal(pr.videoUrl) || '';
+  const rawProjVid = pr.mediaType === 'image'
+    ? ''
+    : (explicitCardVid || (pr.mediaType === 'video' && firstShowcaseIsVid ? firstShowcaseSrc : ''));
   const projVid = resolveMedia(rawProjVid);
   const isVideo = Boolean(
-    (pr.mediaType === 'video' && projVid) ||
-    (projVid && (!pr.mediaType || pr.mediaType !== 'image')) ||
-    isMediaVidCheck(projVid)
+    pr.mediaType !== 'image' && (
+      (pr.mediaType === 'video' && projVid) ||
+      (projVid && isMediaVidCheck(projVid)) ||
+      Boolean(explicitCardVid && projVid)
+    )
   );
   const focalPoint = pr.focalPoint || pr.imageFocalPoint || 'center center';
 
