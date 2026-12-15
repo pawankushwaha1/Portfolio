@@ -59,15 +59,27 @@ if (isPageReloadNavigation()) {
 
 let isAppHydrated = false;
 let lastKnownSyncTime = null;
+window._hydratedSectionSnapshots = window._hydratedSectionSnapshots || {};
+
+function _hasAnyIdbMediaRef() {
+  try {
+    const raw = localStorage.getItem('portfolio_custom_data') || localStorage.getItem('portfolio_master_data') || '';
+    return raw.includes('idb://');
+  } catch (e) {
+    return false;
+  }
+}
 
 function checkAndSyncAppData() {
   try {
-    if (window.PortfolioData) {
-      const d = PortfolioData.get();
-      if (d && d.updatedAt && d.updatedAt !== lastKnownSyncTime) {
-        lastKnownSyncTime = d.updatedAt;
-        hydratePortfolioFromData();
-      }
+    if (!window.PortfolioData) return;
+    const stamp = localStorage.getItem('portfolio_sync_stamp');
+    if (stamp && stamp === lastKnownSyncTime) return; // Fast O(1) 25-byte stamp check, zero JSON.parse!
+    const d = PortfolioData.get();
+    if (d && d.updatedAt && d.updatedAt !== lastKnownSyncTime) {
+      lastKnownSyncTime = d.updatedAt;
+      try { localStorage.setItem('portfolio_sync_stamp', d.updatedAt); } catch(_) {}
+      hydratePortfolioFromData();
     }
   } catch(e) {}
 }
@@ -98,12 +110,9 @@ async function startApp() {
   // 1. Immediately hydrate hero cards from synchronous cache with zero delay
   hydrateHeroCardsFast();
 
-  // Wait for IndexedDB media cache only on fresh loads; bypass when returning to work to render instantly
-  if (!isReturnToWorkNavigation && window.PortfolioMediaDB && typeof window.PortfolioMediaDB.waitForReady === 'function') {
-    const hasFastCache = localStorage.getItem('fast_hero_card_1');
-    if (!hasFastCache) {
-      await window.PortfolioMediaDB.waitForReady(300);
-    }
+  // Wait for IndexedDB media cache ONLY if stored portfolio actually uses idb:// refs
+  if (!isReturnToWorkNavigation && _hasAnyIdbMediaRef() && window.PortfolioMediaDB && typeof window.PortfolioMediaDB.waitForReady === 'function') {
+    await window.PortfolioMediaDB.waitForReady(150);
   }
 
   // Initialize UI interactive components
@@ -143,7 +152,7 @@ async function startApp() {
     window.PortfolioData.loadRemoteData().then(res => {
       if (res && res.adopted) {
         hydrateHeroCardsFast();
-        hydratePortfolioFromData();
+        hydratePortfolioFromData(res.changedSections || null);
       }
     }).catch(() => {});
   }
@@ -152,46 +161,42 @@ async function startApp() {
 document.addEventListener('DOMContentLoaded', async () => {
   // Register live-update listeners BEFORE any async awaits so early remote sync never drops
   window.addEventListener('portfolioMediaReady', () => {
-    hydrateHeroCardsFast();
-    hydratePortfolioFromData();
-  });
-
-  // 1. Listen for live updates in same window
-  window.addEventListener('portfolioDataUpdated', () => {
-    if (window.PortfolioMediaDB && typeof window.PortfolioMediaDB.preloadAll === 'function') {
-      window.PortfolioMediaDB.preloadAll().then(() => hydratePortfolioFromData()).catch(() => hydratePortfolioFromData());
-    } else {
+    if (_hasAnyIdbMediaRef()) {
+      hydrateHeroCardsFast();
       hydratePortfolioFromData();
     }
   });
 
-  if (window.PortfolioMediaDB && typeof window.PortfolioMediaDB.waitForReady === 'function') {
-    await window.PortfolioMediaDB.waitForReady(800);
+  // 1. Listen for live updates in same window (patch ONLY sections that changed)
+  window.addEventListener('portfolioDataUpdated', (ev) => {
+    const changed = ev?.detail?.changedSections || null;
+    if (_hasAnyIdbMediaRef() && window.PortfolioMediaDB && typeof window.PortfolioMediaDB.preloadAll === 'function') {
+      window.PortfolioMediaDB.preloadAll().then(() => hydratePortfolioFromData(changed)).catch(() => hydratePortfolioFromData(changed));
+    } else {
+      hydratePortfolioFromData(changed);
+    }
+  });
+
+  if (_hasAnyIdbMediaRef() && window.PortfolioMediaDB && typeof window.PortfolioMediaDB.waitForReady === 'function') {
+    await window.PortfolioMediaDB.waitForReady(150);
   }
   startApp();
 
   // 2. Cross-tab storage event
   window.addEventListener('storage', (e) => {
     if (e.key === 'portfolio_custom_data') {
-      if (window.PortfolioMediaDB && typeof window.PortfolioMediaDB.preloadAll === 'function') {
-        window.PortfolioMediaDB.preloadAll().then(() => hydratePortfolioFromData()).catch(() => hydratePortfolioFromData());
-      } else {
-        hydratePortfolioFromData();
-      }
+      hydratePortfolioFromData();
     }
   });
 
-  // 3. Multi-tab BroadcastChannel push
+  // 3. Multi-tab BroadcastChannel push (carries exact changedSections diff)
   if (typeof BroadcastChannel !== 'undefined') {
     try {
       const bc = new BroadcastChannel('portfolio_sync_channel');
       bc.onmessage = (msg) => {
         if (msg.data && msg.data.type === 'PORTFOLIO_DATA_UPDATED') {
-          if (window.PortfolioMediaDB && typeof window.PortfolioMediaDB.preloadAll === 'function') {
-            window.PortfolioMediaDB.preloadAll().then(() => hydratePortfolioFromData()).catch(() => hydratePortfolioFromData());
-          } else {
-            hydratePortfolioFromData();
-          }
+          const changed = msg.data.changedSections || null;
+          hydratePortfolioFromData(changed);
         }
       };
     } catch(e) {}
@@ -208,12 +213,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 5. PostMessage from admin panel or embedded iframe
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'PORTFOLIO_DATA_UPDATED') {
-      hydratePortfolioFromData();
+      hydratePortfolioFromData(e.data.changedSections || null);
     }
   });
 
-  // 6. 1000ms Heartbeat Sync (works even on file:// where cross-tab events may be restricted)
-  setInterval(checkAndSyncAppData, 1000);
+  // 6. Lightweight 2500ms fallback heartbeat using zero-parse stamp check
+  setInterval(checkAndSyncAppData, 2500);
 });
 
 window.addEventListener('load', () => {
@@ -1710,10 +1715,48 @@ function initWorkShowcaseSlider() {
     return catBound.start;
   };
 
+  let _prevCardHashes = [];
   function renderSlides() {
     const list = getAllSequentialProjects();
     if (list.length === 0) return;
 
+    const existingCards = slider.querySelectorAll('.sw-project-card');
+    const newSlugs = list.map(pr => pr.slug || pr.id);
+    const oldSlugs = Array.from(existingCards).map(c => c.dataset.slug);
+    const canPatchInPlace = existingCards.length === list.length && newSlugs.every((s, i) => s === oldSlugs[i]);
+
+    const newCardHashes = list.map(pr => JSON.stringify(pr));
+
+    if (canPatchInPlace && _prevCardHashes.length === list.length) {
+      let anyPatched = false;
+      list.forEach((pr, idx) => {
+        if (newCardHashes[idx] !== _prevCardHashes[idx]) {
+          const temp = document.createElement('div');
+          temp.innerHTML = buildProjectCardHtml(pr).trim();
+          const newCard = temp.firstElementChild;
+          if (newCard && existingCards[idx]) {
+            newCard.style.cursor = 'pointer';
+            newCard.setAttribute('role', 'link');
+            newCard.setAttribute('tabindex', '0');
+            existingCards[idx].replaceWith(newCard);
+            newCard.querySelectorAll('video').forEach(vid => {
+              vid.preload = 'auto'; vid.muted = true; vid.defaultMuted = true; vid.playsInline = true;
+              vid.setAttribute('muted', ''); vid.setAttribute('autoplay', ''); vid.setAttribute('loop', ''); vid.setAttribute('playsinline', '');
+              vid.play().catch(() => {});
+            });
+            anyPatched = true;
+          }
+        }
+      });
+      _prevCardHashes = newCardHashes;
+      if (anyPatched) {
+        updateWorkTrackHeight();
+        updateWorkOnScroll(window.scrollY);
+      }
+      return;
+    }
+
+    _prevCardHashes = newCardHashes;
     slider.innerHTML = list.map(pr => buildProjectCardHtml(pr)).join('');
     updateWorkTrackHeight();
     updateWorkOnScroll(window.scrollY);
@@ -2832,14 +2875,28 @@ function initScrollAnimations() {
 /* ==========================================================================
    9. DYNAMIC HYDRATION FROM CENTRAL DATA STORE
    ========================================================================== */
-function hydratePortfolioFromData() {
+function hydratePortfolioFromData(changedSectionsHint = null) {
   if (!window.PortfolioData) return;
   const data = PortfolioData.get();
   if (!data) return;
 
+  const snap = window._hydratedSectionSnapshots || (window._hydratedSectionSnapshots = {});
+  const hintSet = Array.isArray(changedSectionsHint) ? new Set(changedSectionsHint) : null;
+  let anySectionChanged = false;
+  const shouldHydrateSection = (key, payload, watchKeys = []) => {
+    if (hintSet && snap[key] !== undefined && watchKeys.length > 0) {
+      if (!watchKeys.some(k => hintSet.has(k))) return false;
+    }
+    const serialized = JSON.stringify(payload);
+    if (snap[key] === serialized) return false;
+    snap[key] = serialized;
+    anySectionChanged = true;
+    return true;
+  };
+
   // 0. Dynamic Appearance & Customization (CSS Tokens, Typography, Profile Image, Layering, Lens)
   const cust = data.customization;
-  if (cust) {
+  if (cust && shouldHydrateSection('customization', cust, ['customization'])) {
     const root = document.documentElement;
 
     // A. Brand Color Tokens
@@ -3015,7 +3072,7 @@ function hydratePortfolioFromData() {
   // 1. Profile & Hero Section
   const p = data.profile;
   const custHero = (data.customization && data.customization.hero) || {};
-  if (p || custHero) {
+  if ((p || custHero) && shouldHydrateSection('profile', { p, custHero }, ['profile', 'customization'])) {
     const profRole = (p && p.role) || custHero.role;
     const profLine1 = (p && p.titleLine1) || custHero.titleLine1;
     const profLine2 = (p && p.titleLine2) || custHero.titleLine2;
@@ -3103,9 +3160,13 @@ function hydratePortfolioFromData() {
   }
 
   // 1b. Hero Overlapping Cards Cluster (Images, Videos, Alt, Links, Rotation)
-  if (data.heroCards && Array.isArray(data.heroCards)) {
+  if (data.heroCards && Array.isArray(data.heroCards) && shouldHydrateSection('heroCards', data.heroCards, ['heroCards'])) {
     const resolveMedia = (src) => (window.PortfolioMediaDB ? window.PortfolioMediaDB.resolveUrlSync(src) : src) || '';
+    const hcSnaps = snap.heroCardItems || (snap.heroCardItems = []);
     data.heroCards.forEach((hc, idx) => {
+      const hcHash = JSON.stringify(hc);
+      if (hcSnaps[idx] === hcHash) return; // Skip untouched hero card so video/image never restarts
+      hcSnaps[idx] = hcHash;
       const cardEl = document.querySelector(`.hero-card-${idx + 1}`) || document.querySelector(`.hero-card[data-index="${idx + 1}"]`);
       if (cardEl) {
         const inner = cardEl.querySelector('.hero-card-inner');
@@ -3233,7 +3294,7 @@ function hydratePortfolioFromData() {
 
   // 1c. About Me Section (#about)
   const aboutSec = document.getElementById('about');
-  if (aboutSec && data.about) {
+  if (aboutSec && data.about && shouldHydrateSection('about', data.about, ['about'])) {
     const ab = data.about;
     const tagEl = aboutSec.querySelector('.about-tag-label');
     if (tagEl && ab.tag) tagEl.textContent = ab.tag;
@@ -3397,7 +3458,7 @@ function hydratePortfolioFromData() {
 
   // 1d. Section Divider Ribbon (.about-work-divider)
   const dividerEl = document.querySelector('.about-work-divider');
-  if (dividerEl && data.sectionDivider) {
+  if (dividerEl && data.sectionDivider && shouldHydrateSection('sectionDivider', data.sectionDivider, ['sectionDivider'])) {
     const sDiv = data.sectionDivider;
     if (sDiv.enabled === false) {
       dividerEl.style.display = 'none';
@@ -3418,7 +3479,7 @@ function hydratePortfolioFromData() {
   }
 
   // 2. Selected Work / Projects
-  if (data.projects && Array.isArray(data.projects)) {
+  if (data.projects && Array.isArray(data.projects) && shouldHydrateSection('projects', { projects: data.projects, categories: data.categories, categoryFilters: data.customization?.categoryFilters }, ['projects', 'categories', 'customization'])) {
     // Check Category Filters ON/OFF toggle
     const cf = data.customization?.categoryFilters || {};
     const isFiltersEnabled = cf.enabled !== false;
@@ -3495,7 +3556,7 @@ function hydratePortfolioFromData() {
   }
 
   // 3. Prototyping Section (3-column responsive grid with normal scrolling)
-  if (data.prototypes && Array.isArray(data.prototypes)) {
+  if (data.prototypes && Array.isArray(data.prototypes) && shouldHydrateSection('prototypes', { prototypes: data.prototypes, protoQuote: data.protoQuote }, ['prototypes', 'protoQuote'])) {
     const isSpacerSvgProto = (v) => typeof v === 'string' && v.startsWith('data:image/svg+xml') && (v.includes('width="1"') || v.includes("viewBox='0 0 1 1'") || v.includes('viewBox="0 0 1 1"'));
     const cleanProtoVal = (v) => (!v || isSpacerSvgProto(v)) ? '' : v;
     const resolveMedia = (src) => {
@@ -3550,11 +3611,25 @@ function hydratePortfolioFromData() {
 
     const protoGrid = document.getElementById('protoCardsGrid') || document.querySelector('.proto-cards-grid');
     if (protoGrid) {
-      protoGrid.innerHTML = '';
       const items = (data.prototypes && data.prototypes.length >= 6) ? data.prototypes.slice(0, 6) : (data.prototypes || []);
-      items.forEach((pt, idx) => protoGrid.appendChild(makeProtoCard(pt, idx)));
-      if (typeof initProtoSlider === 'function') {
-        initProtoSlider();
+      const prevProtoItems = Array.isArray(snap.protoItems) ? snap.protoItems : [];
+      const nextProtoHashes = items.map(pt => JSON.stringify(pt));
+      const canPatchProto = protoGrid.children.length === items.length && prevProtoItems.length === items.length && items.length > 0;
+
+      if (canPatchProto) {
+        items.forEach((pt, idx) => {
+          if (prevProtoItems[idx] !== nextProtoHashes[idx]) {
+            protoGrid.replaceChild(makeProtoCard(pt, idx), protoGrid.children[idx]);
+          }
+        });
+        snap.protoItems = nextProtoHashes;
+      } else {
+        protoGrid.innerHTML = '';
+        items.forEach((pt, idx) => protoGrid.appendChild(makeProtoCard(pt, idx)));
+        snap.protoItems = nextProtoHashes;
+        if (typeof initProtoSlider === 'function') {
+          initProtoSlider();
+        }
       }
     }
 
@@ -3565,7 +3640,7 @@ function hydratePortfolioFromData() {
   }
 
   // 4. Field Notes & Frames (Gallery) - 3 Columns with Alternating 9:16 and 1:1 Cards
-  if (data.gallery && Array.isArray(data.gallery)) {
+  if (data.gallery && Array.isArray(data.gallery) && shouldHydrateSection('gallery', data.gallery, ['gallery'])) {
     const galleryCols = document.querySelectorAll('#galleryMasonryGrid .gallery-col, #gallery .gallery-col');
     if (galleryCols.length === 3) {
       const resolveMedia = (src) => (window.PortfolioMediaDB ? window.PortfolioMediaDB.resolveUrlSync(src) : src) || '';
@@ -3642,7 +3717,7 @@ function hydratePortfolioFromData() {
   }
 
   // 5. Connect & Footer
-  if (data.connect) {
+  if (data.connect && shouldHydrateSection('connect', data.connect, ['connect'])) {
     const c = data.connect;
     const resolveMedia = (src) => (window.PortfolioMediaDB ? window.PortfolioMediaDB.resolveUrlSync(src) : src) || '';
     const titleEl = document.querySelector('.connect-title, #connect .connect-title');
@@ -3735,55 +3810,69 @@ function hydratePortfolioFromData() {
 
   // Unified Section Titles & Subtitles Synchronization
   const secTitles = data.sections || (data.customization && data.customization.sections) || {};
-  const workTitleEl = document.querySelector('#work .sw-title, #work .section-title, .sw-title');
-  if (workTitleEl && (secTitles.workTitle || data.workTitle)) {
-    workTitleEl.textContent = secTitles.workTitle || data.workTitle;
+  const titlesPayload = {
+    secTitles,
+    workTitle: data.workTitle,
+    workSubtitle: data.workSubtitle,
+    protoTitle: data.protoTitle,
+    protoSubtitle: data.protoSubtitle,
+    protoTagline: data.protoTagline,
+    galleryTitle: data.galleryTitle,
+    gallerySubtitle: data.gallerySubtitle,
+    galleryTagline: data.galleryTagline,
+    footer: data.footer
+  };
+  if (shouldHydrateSection('titlesAndFooter', titlesPayload, ['sections', 'customization', 'footer', 'workTitle', 'workSubtitle', 'protoTitle', 'protoSubtitle', 'protoTagline', 'galleryTitle', 'gallerySubtitle', 'galleryTagline'])) {
+    const workTitleEl = document.querySelector('#work .sw-title, #work .section-title, .sw-title');
+    if (workTitleEl && (secTitles.workTitle || data.workTitle)) {
+      workTitleEl.textContent = secTitles.workTitle || data.workTitle;
+    }
+
+    const workSubEl = document.querySelector('#work .sw-subtitle, #work .section-subtitle, .sw-subtitle');
+    if (workSubEl && (secTitles.workSubtitle || data.workSubtitle)) {
+      workSubEl.textContent = secTitles.workSubtitle || data.workSubtitle;
+    }
+
+    const protoTitleEl = document.querySelector('#prototyping .section-title, .proto-header .section-title');
+    if (protoTitleEl && (secTitles.protoTitle || data.protoTitle)) {
+      protoTitleEl.textContent = secTitles.protoTitle || data.protoTitle;
+    }
+
+    const protoSubEl = document.querySelector('#prototyping .section-subtitle, .proto-header .section-subtitle');
+    if (protoSubEl && (secTitles.protoSubtitle || data.protoSubtitle)) {
+      protoSubEl.textContent = secTitles.protoSubtitle || data.protoSubtitle;
+    }
+
+    const protoTaglineEl = document.querySelector('#prototyping .proto-tagline, .proto-header .proto-tagline');
+    if (protoTaglineEl && (secTitles.protoTagline || data.protoTagline || data.sections?.protoTagline)) {
+      protoTaglineEl.textContent = secTitles.protoTagline || data.protoTagline || data.sections?.protoTagline;
+    }
+
+    const galleryTitleEl = document.querySelector('#gallery .section-title, .gallery-section .section-title');
+    if (galleryTitleEl && (secTitles.galleryTitle || data.galleryTitle)) {
+      galleryTitleEl.textContent = secTitles.galleryTitle || data.galleryTitle;
+    }
+
+    const gallerySubEl = document.querySelector('#gallery .section-subtitle, .gallery-section .section-subtitle');
+    if (gallerySubEl && (secTitles.gallerySubtitle || data.gallerySubtitle)) {
+      gallerySubEl.textContent = secTitles.gallerySubtitle || data.gallerySubtitle;
+    }
+
+    const galleryTaglineEl = document.querySelector('#gallery .gallery-tagline, .gallery-header-row .gallery-tagline');
+    if (galleryTaglineEl && (secTitles.galleryTagline || data.galleryTagline || data.sections?.galleryTagline)) {
+      galleryTaglineEl.textContent = secTitles.galleryTagline || data.galleryTagline || data.sections?.galleryTagline;
+    }
+
+    if (data.footer) {
+      const copyEl = document.querySelector('.footer-copy');
+      if (copyEl && data.footer.copyright) copyEl.textContent = data.footer.copyright;
+      const tagEl = document.querySelector('.footer-tagline');
+      if (tagEl && data.footer.tagline) tagEl.textContent = data.footer.tagline;
+    }
   }
 
-  const workSubEl = document.querySelector('#work .sw-subtitle, #work .section-subtitle, .sw-subtitle');
-  if (workSubEl && (secTitles.workSubtitle || data.workSubtitle)) {
-    workSubEl.textContent = secTitles.workSubtitle || data.workSubtitle;
-  }
-
-  const protoTitleEl = document.querySelector('#prototyping .section-title, .proto-header .section-title');
-  if (protoTitleEl && (secTitles.protoTitle || data.protoTitle)) {
-    protoTitleEl.textContent = secTitles.protoTitle || data.protoTitle;
-  }
-
-  const protoSubEl = document.querySelector('#prototyping .section-subtitle, .proto-header .section-subtitle');
-  if (protoSubEl && (secTitles.protoSubtitle || data.protoSubtitle)) {
-    protoSubEl.textContent = secTitles.protoSubtitle || data.protoSubtitle;
-  }
-
-  const protoTaglineEl = document.querySelector('#prototyping .proto-tagline, .proto-header .proto-tagline');
-  if (protoTaglineEl && (secTitles.protoTagline || data.protoTagline || data.sections?.protoTagline)) {
-    protoTaglineEl.textContent = secTitles.protoTagline || data.protoTagline || data.sections?.protoTagline;
-  }
-
-  const galleryTitleEl = document.querySelector('#gallery .section-title, .gallery-section .section-title');
-  if (galleryTitleEl && (secTitles.galleryTitle || data.galleryTitle)) {
-    galleryTitleEl.textContent = secTitles.galleryTitle || data.galleryTitle;
-  }
-
-  const gallerySubEl = document.querySelector('#gallery .section-subtitle, .gallery-section .section-subtitle');
-  if (gallerySubEl && (secTitles.gallerySubtitle || data.gallerySubtitle)) {
-    gallerySubEl.textContent = secTitles.gallerySubtitle || data.gallerySubtitle;
-  }
-
-  const galleryTaglineEl = document.querySelector('#gallery .gallery-tagline, .gallery-header-row .gallery-tagline');
-  if (galleryTaglineEl && (secTitles.galleryTagline || data.galleryTagline || data.sections?.galleryTagline)) {
-    galleryTaglineEl.textContent = secTitles.galleryTagline || data.galleryTagline || data.sections?.galleryTagline;
-  }
-
-  if (data.footer) {
-    const copyEl = document.querySelector('.footer-copy');
-    if (copyEl && data.footer.copyright) copyEl.textContent = data.footer.copyright;
-    const tagEl = document.querySelector('.footer-tagline');
-    if (tagEl && data.footer.tagline) tagEl.textContent = data.footer.tagline;
-  }
-
-  // 6. Refresh Optical Magnifying Glass Mirror
-  if (window.syncMagnifierMirror) {
+  // 6. Refresh Optical Magnifying Glass Mirror (only when visible content changed)
+  if (anySectionChanged && window.syncMagnifierMirror) {
     setTimeout(window.syncMagnifierMirror, 120);
   }
 }

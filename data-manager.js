@@ -59,10 +59,11 @@
   function generateDefaultBlocks(project) {
     if (!project) return [];
     const blocks = [];
+    const scopeId = String(project.slug || project.id || 'proj').replace(/[^a-z0-9_-]/gi, '');
     
     // Overview / Brief Block
     blocks.push({
-      id: 'blk-' + Date.now() + '-1',
+      id: 'blk-' + scopeId + '-1',
       type: 'paragraph',
       heading: 'Project Overview',
       content: project.description || project.shortDesc || '',
@@ -71,7 +72,7 @@
 
     // Specifications / Details Grid Block
     blocks.push({
-      id: 'blk-' + Date.now() + '-2',
+      id: 'blk-' + scopeId + '-2',
       type: 'specification',
       heading: 'Project Parameters & Scope',
       specs: [
@@ -86,7 +87,7 @@
     // Primary Showcase Gallery Block
     if (project.showcaseImages && project.showcaseImages.length > 0) {
       blocks.push({
-        id: 'blk-' + Date.now() + '-3',
+        id: 'blk-' + scopeId + '-3',
         type: 'gallery',
         heading: 'Showcase Gallery & Visuals',
         images: project.showcaseImages.map(img => typeof img === 'string' ? img : (img.src || img.url)),
@@ -98,7 +99,7 @@
     // Process & Fabrication Block
     if (project.processImages && project.processImages.length > 0) {
       blocks.push({
-        id: 'blk-' + Date.now() + '-4',
+        id: 'blk-' + scopeId + '-4',
         type: 'process-step',
         heading: 'Fabrication & Prototyping Process',
         stepNumber: '02',
@@ -111,7 +112,7 @@
 
     // Call to action block
     blocks.push({
-      id: 'blk-' + Date.now() + '-5',
+      id: 'blk-' + scopeId + '-5',
       type: 'cta',
       title: 'Interested in this project?',
       subtitle: 'Open for detailed design walkthroughs and technical specifications.',
@@ -196,7 +197,7 @@
 
     const sections = [];
     sections.push({
-      id: 'sec-overview-' + (project.id || Date.now()),
+      id: 'sec-overview-' + (project.id || 'proj'),
       navTitle: 'Overview',
       title: project.title || 'Project Overview',
       subtitle: project.shortDesc || project.description || '',
@@ -210,7 +211,7 @@
       const mediaItem = pool[i];
       const isVid = Boolean(mediaItem.isVideo || isMediaVideo(mediaItem.src));
       sections.push({
-        id: `sec-${i + 1}-` + (project.id || Date.now()),
+        id: `sec-${i + 1}-` + (project.id || 'proj'),
         navTitle: `Visual 0${i + 1}`,
         title: project.title || '',
         image: isVid ? '' : mediaItem.src,
@@ -1697,10 +1698,21 @@
 
         const serialized = JSON.stringify(data);
 
+        // Compute exact changed sections before overwriting storage so viewers only re-render modified parts
+        let changedSections = null;
+        try {
+          const prevRaw = (typeof localStorage !== 'undefined') ? localStorage.getItem(STORAGE_KEY_DATA) : null;
+          if (prevRaw) {
+            const prevData = JSON.parse(prevRaw);
+            changedSections = this.diffSections(prevData, data);
+          }
+        } catch(_) {}
+
         // 1. Primary Persistent Storage (localStorage)
         let lsSuccess = false;
         try {
           localStorage.setItem(STORAGE_KEY_DATA, serialized);
+          try { localStorage.setItem('portfolio_sync_stamp', data.updatedAt); } catch(_) {}
           lsSuccess = true;
         } catch (lsErr) {
           console.warn('localStorage save warning (quota or restricted):', lsErr);
@@ -1728,6 +1740,7 @@
             };
             deepMigrate(stripped);
             localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(stripped));
+            try { localStorage.setItem('portfolio_sync_stamp', data.updatedAt); } catch(_) {}
             lsSuccess = true;
           } catch(stripErr) {
             console.warn('localStorage secondary save note:', stripErr);
@@ -1742,13 +1755,13 @@
         } catch (e) {}
 
         // 3. Dispatch in current window
-        window.dispatchEvent(new CustomEvent('portfolioDataUpdated', { detail: data }));
+        window.dispatchEvent(new CustomEvent('portfolioDataUpdated', { detail: { data, changedSections } }));
 
         // 4. Multi-tab BroadcastChannel push
         if (typeof BroadcastChannel !== 'undefined') {
           try {
             const bc = new BroadcastChannel('portfolio_sync_channel');
-            bc.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: data, updatedAt: data.updatedAt });
+            bc.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: data, updatedAt: data.updatedAt, changedSections });
             bc.close();
           } catch (e) {}
         }
@@ -1758,11 +1771,11 @@
           const iframes = document.querySelectorAll('iframe');
           iframes.forEach(fr => {
             try {
-              fr.contentWindow?.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: data }, '*');
+              fr.contentWindow?.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: data, changedSections }, '*');
             } catch (e) {}
           });
           if (window.opener && window.opener !== window) {
-            window.opener.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: data }, '*');
+            window.opener.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: data, changedSections }, '*');
           }
         } catch (e) {}
 
@@ -2423,6 +2436,25 @@
      * Load published portfolio data from server (portfolio-data.json) or Cloud Database
      * Automatically synchronizes fresh devices, phones, and tablets with the latest published edits
      */
+    diffSections(prevData, nextData) {
+      if (!prevData || !nextData) return null;
+      const keys = [
+        'profile', 'heroCards', 'about', 'sectionDivider',
+        'projects', 'categories', 'prototypes', 'protoQuote',
+        'gallery', 'connect', 'sections', 'customization',
+        'footer', 'navigation', 'seo', 'workTitle', 'workSubtitle',
+        'protoTitle', 'protoSubtitle', 'protoTagline',
+        'galleryTitle', 'gallerySubtitle', 'galleryTagline'
+      ];
+      const changed = [];
+      for (const k of keys) {
+        if (JSON.stringify(prevData[k]) !== JSON.stringify(nextData[k])) {
+          changed.push(k);
+        }
+      }
+      return changed;
+    },
+
     async loadRemoteData(forceAdopt = false) {
       if (this._remoteLoadPromise && !forceAdopt) {
         return await this._remoteLoadPromise;
@@ -2447,27 +2479,43 @@
         const isHttp = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http'));
         const isLocalDev = isHttp && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
+        const fetchWithTimeout = async (url, opts = {}, timeoutMs = 2800) => {
+          if (typeof AbortController === 'undefined') {
+            return await fetch(url, opts);
+          }
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            return await fetch(url, { ...opts, signal: controller.signal });
+          } finally {
+            clearTimeout(timer);
+          }
+        };
+
         const fetchServerCandidate = async () => {
           if (!isHttp) return;
           try {
             const isSubdir = window.location.pathname.includes('/projects/');
-            const serverPaths = [
-              '/portfolio-data.json',
-              isSubdir ? '../../portfolio-data.json' : 'portfolio-data.json',
-              './portfolio-data.json'
-            ];
-            for (const sp of serverPaths) {
-              try {
-                const res = await fetch(`${sp}?v=${Date.now()}`, { cache: 'no-store' });
-                if (res.ok) {
-                  const parsed = await res.json();
-                  if (parsed && (parsed.profile || parsed.projects)) {
-                    const time = parsed.updatedAt ? new Date(parsed.updatedAt).getTime() : 0;
-                    candidates.push({ source: 'server', data: parsed, time });
-                    break;
-                  }
-                }
-              } catch(_) {}
+            const serverUrl = isSubdir ? '../../portfolio-data.json' : '/portfolio-data.json';
+            const headers = {};
+            if (!forceAdopt && this._lastServerEtag) {
+              headers['If-None-Match'] = this._lastServerEtag;
+            }
+            const res = await fetchWithTimeout(serverUrl, { cache: 'no-cache', headers }, 2800);
+            if (res.status === 304 && this._lastServerData) {
+              const t = this._lastServerData.updatedAt ? new Date(this._lastServerData.updatedAt).getTime() : 0;
+              candidates.push({ source: 'server', data: this._lastServerData, time: t, notModified: true });
+              return;
+            }
+            if (res.ok) {
+              const etag = res.headers?.get?.('etag');
+              const parsed = await res.json();
+              if (parsed && (parsed.profile || parsed.projects)) {
+                if (etag) this._lastServerEtag = etag;
+                this._lastServerData = parsed;
+                const time = parsed.updatedAt ? new Date(parsed.updatedAt).getTime() : 0;
+                candidates.push({ source: 'server', data: parsed, time });
+              }
             }
           } catch(e) {}
         };
@@ -2486,7 +2534,7 @@
               headers['X-Access-Key'] = cloudCfg.apiKey;
               headers['Authorization'] = `Bearer ${cloudCfg.apiKey}`;
             }
-            const cloudRes = await fetch(fetchUrl, { headers, cache: 'no-store' });
+            const cloudRes = await fetchWithTimeout(fetchUrl, { headers, cache: 'no-store' }, 2800);
             if (cloudRes.ok) {
               const json = await cloudRes.json();
               const parsed = json.record || json.data || json;
@@ -2510,7 +2558,7 @@
           if (!cleanRepo) return;
           try {
             const ghRawUrl = `https://raw.githubusercontent.com/${cleanRepo}/${targetBranch}/${targetPath}?t=${Date.now()}`;
-            const ghRes = await fetch(ghRawUrl, { cache: 'no-store' });
+            const ghRes = await fetchWithTimeout(ghRawUrl, { cache: 'no-store' }, 2800);
             if (ghRes.ok) {
               const parsed = await ghRes.json();
               if (parsed && (parsed.profile || parsed.projects)) {
@@ -2540,6 +2588,9 @@
           return 0;
         });
         const best = candidates[0];
+        if (best.notModified && !forceAdopt && (typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY_DATA) : null)) {
+          return { adopted: false, notModified: true };
+        }
         const remoteData = best.data;
         const source = best.source;
 
@@ -2581,10 +2632,29 @@
           }
 
           if (shouldAdopt) {
+            let changedSections = null;
+            if (localRaw) {
+              try {
+                changedSections = this.diffSections(JSON.parse(localRaw), remoteData);
+                // If only updatedAt changed and every content section is byte-for-byte identical, just update the stamp without re-rendering DOM!
+                if (Array.isArray(changedSections) && changedSections.length === 0) {
+                  window._activePortfolioData = remoteData;
+                  try {
+                    if (typeof localStorage !== 'undefined') {
+                      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(remoteData));
+                      if (remoteData.updatedAt) localStorage.setItem('portfolio_sync_stamp', remoteData.updatedAt);
+                    }
+                  } catch(_) {}
+                  return { adopted: false, syncedStampOnly: true };
+                }
+              } catch(_) {}
+            }
+
             window._activePortfolioData = remoteData;
             if (typeof localStorage !== 'undefined') {
               try {
                 localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(remoteData));
+                if (remoteData.updatedAt) localStorage.setItem('portfolio_sync_stamp', remoteData.updatedAt);
               } catch (quotaErr) {
                 try {
                   for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -2594,6 +2664,7 @@
                     }
                   }
                   localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(remoteData));
+                  if (remoteData.updatedAt) localStorage.setItem('portfolio_sync_stamp', remoteData.updatedAt);
                 } catch (_) {}
               }
             }
@@ -2619,16 +2690,16 @@
 
             // Broadcast update event to all active views and cross-tab channel
             if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
-              try { window.dispatchEvent(new CustomEvent('portfolioDataUpdated', { detail: remoteData })); } catch(_) {}
+              try { window.dispatchEvent(new CustomEvent('portfolioDataUpdated', { detail: { data: remoteData, changedSections } })); } catch(_) {}
             }
             if (typeof BroadcastChannel !== 'undefined') {
               try {
                 const bc = new BroadcastChannel('portfolio_sync_channel');
-                bc.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: remoteData, updatedAt: remoteData.updatedAt });
+                bc.postMessage({ type: 'PORTFOLIO_DATA_UPDATED', data: remoteData, updatedAt: remoteData.updatedAt, changedSections });
                 setTimeout(() => bc.close(), 100);
               } catch(_) {}
             }
-            return { adopted: true, source, data: remoteData };
+            return { adopted: true, source, data: remoteData, changedSections };
           }
         }
       } catch(err) {
@@ -2912,13 +2983,13 @@
     });
   }
 
-  // Periodic background check every 25 seconds for live viewer pages
+  // Periodic background check every 45 seconds for live viewer pages (304 ETag short-circuits at 0 bytes)
   if (typeof window !== 'undefined' && window.location && !window.location.pathname.includes('admin.html')) {
     setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible' && window.PortfolioData) {
         window.PortfolioData.loadRemoteData();
       }
-    }, 25000);
+    }, 45000);
   }
 
 })(window);
