@@ -657,9 +657,9 @@
     },
     {
       "id": "cnc",
-      "step": "STEP 03",
-      "tag": "STEP 03 • PRECISION MILLING",
-      "title": "Spindle machining billet components",
+      "step": "STEP 9",
+      "tag": "LUMI LAMP",
+      "title": "Using Fusion 360 & 3D Printer",
       "mediaType": "image",
       "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0013.jpg",
       "video": "",
@@ -1624,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T17:25:00.497Z",
+  "updatedAt": "2026-12-15T17:26:08.850Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
