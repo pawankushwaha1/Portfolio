@@ -482,7 +482,7 @@
       "shortTitle": "PYNEX",
       "title": "PYNEX",
       "tag": "",
-      "image": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
+      "image": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/Artboard%209PAWAN.png",
       "shortDesc": "Retro-inspired cinematic poster series honoring classic storytelling with textured...",
       "description": "A mindful living and alpine meditation app designed with calm typography and serene pacing. BREATHE synchronizes breathing cadences with subtle linear resonant haptic pulses. By pairing a pebble-sized pocket stone with an iOS companion, users regulate stress without gazing at glowing screens.",
       "timeline": "3 Months (2023)",
@@ -527,7 +527,14 @@
           "mediaType": "image"
         }
       ],
-      "processImages": [],
+      "processImages": [
+        {
+          "src": "assets/images/proto_cad.jpg",
+          "alt": "Process 1",
+          "isVideo": false,
+          "mediaType": "image"
+        }
+      ],
       "status": "published",
       "slug": "movie-time",
       "featured": false,
@@ -1582,7 +1589,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T11:29:54.904Z",
+  "updatedAt": "2026-12-15T11:30:03.680Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
