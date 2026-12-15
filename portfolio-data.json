@@ -619,7 +619,7 @@
       "verticalSectionTitle": "",
       "verticalSectionSubtitle": "",
       "verticalSectionTag": "",
-      "image": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/cover%20(1).png",
+      "image": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/cover%20(2).png",
       "mobileImage": "",
       "mobileThumbnail": "",
       "video": "",
@@ -727,7 +727,14 @@
           "mediaType": "image"
         }
       ],
-      "processImages": [],
+      "processImages": [
+        {
+          "src": "assets/images/proto_cad.jpg",
+          "alt": "Process 1",
+          "isVideo": false,
+          "mediaType": "image"
+        }
+      ],
       "verticalImages": [],
       "slug": "cordless-sander",
       "route": "/projects/cordless-sander",
@@ -1730,7 +1737,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:15:25.072Z",
+  "updatedAt": "2026-12-15T16:23:45.283Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
