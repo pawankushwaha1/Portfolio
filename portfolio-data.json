@@ -635,9 +635,9 @@
   "prototypes": [
     {
       "id": "drafting",
-      "step": "STEP 01",
-      "tag": "STEP 01 • IDEATION",
-      "title": "Technical drafting & pencil dimensions",
+      "step": "STEP 9",
+      "tag": "CORDLESS PEN SANDER",
+      "title": "Using Fusion 360 & 3D Printer",
       "mediaType": "image",
       "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG_5608.jpg",
       "video": "",
@@ -1624,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T17:20:38.760Z",
+  "updatedAt": "2026-12-15T17:23:33.312Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
