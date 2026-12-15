@@ -65,11 +65,30 @@
   let lastProjectSyncTime = null;
 
   async function startProjectPage() {
-    if (window.PortfolioData && typeof window.PortfolioData.loadRemoteData === 'function') {
+    const hasLocalStoredData = (() => {
+      try {
+        return Boolean(localStorage.getItem('portfolio_custom_data') || localStorage.getItem('portfolio_master_data'));
+      } catch (_) {
+        return false;
+      }
+    })();
+
+    if (!hasLocalStoredData && window.PortfolioData && typeof window.PortfolioData.loadRemoteData === 'function') {
+      try {
+        await Promise.race([
+          window.PortfolioData.loadRemoteData(),
+          new Promise(resolve => setTimeout(resolve, 1800))
+        ]);
+      } catch (_) {}
+    } else if (window.PortfolioData && typeof window.PortfolioData.loadRemoteData === 'function') {
       window.PortfolioData.loadRemoteData();
     }
+
     if (window.PortfolioMediaDB && typeof window.PortfolioMediaDB.waitForReady === 'function') {
-      await window.PortfolioMediaDB.waitForReady(600);
+      const raw = localStorage.getItem('portfolio_custom_data') || '';
+      if (raw.includes('idb://')) {
+        await window.PortfolioMediaDB.waitForReady(150);
+      }
     }
     initProjectPage();
     isProjectPageHydrated = true;

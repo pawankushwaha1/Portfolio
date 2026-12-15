@@ -107,7 +107,26 @@ function hydrateHeroCardsFast() {
 }
 
 async function startApp() {
-  // 1. Immediately hydrate hero cards from synchronous cache with zero delay
+  const hasLocalStoredData = (() => {
+    try {
+      return Boolean(localStorage.getItem('portfolio_custom_data') || localStorage.getItem('portfolio_master_data'));
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  // On a brand-new browser or different device (empty localStorage), wait for the early head fetch
+  // before rendering so default placeholder images are NEVER downloaded or flashed first.
+  if (!hasLocalStoredData && window.PortfolioData && typeof window.PortfolioData.loadRemoteData === 'function') {
+    try {
+      await Promise.race([
+        window.PortfolioData.loadRemoteData(),
+        new Promise(resolve => setTimeout(resolve, 2000))
+      ]);
+    } catch (_) {}
+  }
+
+  // 1. Immediately hydrate hero cards from cache with zero delay
   hydrateHeroCardsFast();
 
   // Wait for IndexedDB media cache ONLY if stored portfolio actually uses idb:// refs
@@ -135,9 +154,10 @@ async function startApp() {
   initProtoSlider();
   initScrollAnimations();
 
-  // Single authoritative hydration with preloaded media cache
+  // Single authoritative hydration with live or cached portfolio data
   hydratePortfolioFromData();
   isAppHydrated = true;
+  document.documentElement.classList.remove('cold-hydrating');
   document.documentElement.classList.add('portfolio-hydrated');
 
   try {
@@ -147,8 +167,8 @@ async function startApp() {
     }
   } catch(e) {}
 
-  // Automatically fetch remote/server/cloud portfolio data so other devices stay synchronized
-  if (window.PortfolioData && typeof window.PortfolioData.loadRemoteData === 'function') {
+  // On returning visits, fetch fresh remote/cloud data in the background without blocking first paint
+  if (hasLocalStoredData && window.PortfolioData && typeof window.PortfolioData.loadRemoteData === 'function') {
     window.PortfolioData.loadRemoteData().then(res => {
       if (res && res.adopted) {
         hydrateHeroCardsFast();
@@ -3262,6 +3282,7 @@ function hydratePortfolioFromData(changedSectionsHint = null) {
               }
               img.alt = hc.alt || hc.title || '';
               img.style.display = 'block';
+              img.style.opacity = '';
             }
           }
         }
@@ -3582,7 +3603,7 @@ function hydratePortfolioFromData(changedSectionsHint = null) {
       );
       const mediaTag = isVideo
         ? `<video src="${ptVideo}" autoplay muted loop playsinline webkit-playsinline></video>`
-        : `<img src="${ptSrc || 'assets/images/proto_drafting.jpg'}" alt="${pt.title || ''}" loading="eager" onerror="this.src='assets/images/proto_drafting.jpg'">`;
+        : `<img src="${ptSrc || 'assets/images/proto_drafting.jpg'}" alt="${pt.title || ''}" loading="eager" onerror="this.onerror=null;this.src='assets/images/proto_drafting.jpg'">`;
 
       const categoryText = pt.category || pt.tag || `STEP 0${idx + 1} \u2022 RAPID PROTOTYPING`;
       const captionText = pt.title || pt.caption || '';
@@ -3692,8 +3713,8 @@ function hydratePortfolioFromData(changedSectionsHint = null) {
 
         const mediaTag = isVideo
           ? `<video src="${mediaSource}" autoplay muted loop playsinline webkit-playsinline onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';"></video>
-             <img src="${gSrc || 'assets/images/gallery_forest.jpg'}" alt="${g.caption || ''}" loading="lazy" style="display:none;" onerror="this.src='assets/images/gallery_forest.jpg'">`
-          : `<img src="${mediaSource}" alt="${g.caption || ''}" loading="lazy" onerror="this.src='assets/images/gallery_forest.jpg'">`;
+             <img src="${gSrc || 'assets/images/gallery_forest.jpg'}" alt="${g.caption || ''}" loading="lazy" style="display:none;" onerror="this.onerror=null;this.src='assets/images/gallery_forest.jpg'">`
+          : `<img src="${mediaSource}" alt="${g.caption || ''}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/gallery_forest.jpg'">`;
 
         card.innerHTML = mediaTag;
         if (isVideo) {

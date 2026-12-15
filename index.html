@@ -22,40 +22,43 @@
         var root = document.documentElement;
 
         // Device restriction pre-hydration: check if smartphone or mobile desktop mode
+        var mobileExplicitlyAllowed = false;
         try {
           var saved = localStorage.getItem('portfolio_custom_data') || localStorage.getItem('portfolio_master_data');
           if (saved) {
             var parsed = JSON.parse(saved);
             if (parsed && parsed.customization && parsed.customization.mobileRestriction && parsed.customization.mobileRestriction.enabled === false) {
               root.classList.add('mobile-allowed');
-              return;
+              mobileExplicitlyAllowed = true;
             }
           }
         } catch(e) {}
-        try {
-          var ua = (navigator.userAgent || '').toLowerCase();
-          var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-          var screenW = window.screen ? (window.screen.width || 0) : 0;
-          var screenH = window.screen ? (window.screen.height || 0) : 0;
-          var screenMin = (screenW > 0 && screenH > 0) ? Math.min(screenW, screenH) : 0;
-          var innerW = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
-          var innerH = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-          var viewMin = (innerW > 0 && innerH > 0) ? Math.min(innerW, innerH) : 0;
+        if (!mobileExplicitlyAllowed) {
+          try {
+            var ua = (navigator.userAgent || '').toLowerCase();
+            var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            var screenW = window.screen ? (window.screen.width || 0) : 0;
+            var screenH = window.screen ? (window.screen.height || 0) : 0;
+            var screenMin = (screenW > 0 && screenH > 0) ? Math.min(screenW, screenH) : 0;
+            var innerW = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
+            var innerH = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+            var viewMin = (innerW > 0 && innerH > 0) ? Math.min(innerW, innerH) : 0;
 
-          var isIPad = (/macintosh/i.test(ua) && isTouch && screenMin >= 600) || /ipad/i.test(ua);
-          var isMobileUa = /iphone|ipod|blackberry|iemobile|opera mini|windows phone/i.test(ua) || 
-                           (/android/i.test(ua) && /mobile/i.test(ua));
+            var isIPad = (/macintosh/i.test(ua) && isTouch && screenMin >= 600) || /ipad/i.test(ua);
+            var isMobileUa = /iphone|ipod|blackberry|iemobile|opera mini|windows phone/i.test(ua) || 
+                             (/android/i.test(ua) && /mobile/i.test(ua));
 
-          var shouldRestrict = false;
-          if (!isIPad && !(isTouch && screenMin >= 600 && !isMobileUa)) {
-            if (isMobileUa || (isTouch && screenMin > 0 && screenMin < 560) || (viewMin > 0 && viewMin <= 480 && (isTouch || innerW > innerH)) || (innerW > 0 && innerW < 768)) {
-              shouldRestrict = true;
+            var shouldRestrict = false;
+            if (!isIPad && !(isTouch && screenMin >= 600 && !isMobileUa)) {
+              if (isMobileUa || (isTouch && screenMin > 0 && screenMin < 560) || (viewMin > 0 && viewMin <= 480 && (isTouch || innerW > innerH)) || (innerW > 0 && innerW < 768)) {
+                shouldRestrict = true;
+              }
             }
-          }
-          if (shouldRestrict) {
-            root.classList.add('device-restricted');
-          }
-        } catch(e) {}
+            if (shouldRestrict) {
+              root.classList.add('device-restricted');
+            }
+          } catch(e) {}
+        }
 
         if ('scrollRestoration' in history) {
           history.scrollRestoration = 'manual';
@@ -128,7 +131,37 @@
           root.classList.add('has-fast-hero');
         }
 
-        if (!d) return;
+        if (!d) {
+          root.classList.add('cold-hydrating');
+          setTimeout(function() {
+            root.classList.add('portfolio-hydrated');
+            root.classList.remove('cold-hydrating');
+          }, 2200);
+          try {
+            if (typeof fetch === 'function' && location.protocol && location.protocol.indexOf('http') === 0) {
+              var fetchWithCap = function(url, opts, ms) {
+                if (typeof AbortController === 'undefined') return fetch(url, opts);
+                var ac = new AbortController();
+                var tid = setTimeout(function() { ac.abort(); }, ms);
+                return fetch(url, Object.assign({}, opts, { signal: ac.signal })).finally(function() { clearTimeout(tid); });
+              };
+              var isLocalHost = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+              var pServer = fetchWithCap('/portfolio-data.json', { cache: 'no-cache' }, 2000).then(function(r) {
+                if (!r.ok) return null;
+                var et = r.headers && r.headers.get ? r.headers.get('etag') : null;
+                return r.json().then(function(j) { return (j && (j.profile || j.projects)) ? { source: 'server', data: j, time: j.updatedAt ? new Date(j.updatedAt).getTime() : 0, etag: et } : null; });
+              }).catch(function() { return null; });
+              var pGithub = isLocalHost ? Promise.resolve(null) : fetchWithCap('https://raw.githubusercontent.com/pawankushwaha1/Portfolio/main/portfolio-data.json?t=' + Date.now(), { cache: 'no-store' }, 2000).then(function(r) {
+                if (!r.ok) return null;
+                return r.json().then(function(j) { return (j && (j.profile || j.projects)) ? { source: 'github', data: j, time: j.updatedAt ? new Date(j.updatedAt).getTime() : 0 } : null; });
+              }).catch(function() { return null; });
+              window.__EARLY_REMOTE_FETCH_PROMISE = Promise.all([pServer, pGithub]).then(function(arr) {
+                return { server: arr[0] || null, github: arr[1] || null };
+              }).catch(function() { return null; });
+            }
+          } catch(e) {}
+          return;
+        }
 
         root.classList.add('has-custom-data');
         setTimeout(function() {
@@ -204,13 +237,23 @@
       opacity: 0 !important;
       pointer-events: none !important;
     }
-    /* Anti-flicker: hide default static assets when custom portfolio data exists until hydration completes */
+    /* Anti-flicker: hide placeholder/default assets on both returning visits and fresh device cold loads until live Admin data hydrates */
     html.has-custom-data:not(.portfolio-hydrated):not(.has-fast-hero) .hero-cards-cluster .hero-card-inner img,
     html.has-custom-data:not(.portfolio-hydrated):not(.has-fast-hero) .hero-cards-cluster .hero-card-inner video,
+    html.has-custom-data:not(.portfolio-hydrated) .about-card-red .about-portrait-img,
     html.has-custom-data:not(.portfolio-hydrated) #swShowcaseSlider,
-    html.has-custom-data:not(.portfolio-hydrated) .polaroid-grid,
-    html.has-custom-data:not(.portfolio-hydrated) .gallery-page-1,
-    html.has-custom-data:not(.portfolio-hydrated) .gallery-page-2 {
+    html.has-custom-data:not(.portfolio-hydrated) #protoCardsGrid,
+    html.has-custom-data:not(.portfolio-hydrated) #galleryMasonryGrid,
+    html.has-custom-data:not(.portfolio-hydrated) #connectMediaImg,
+    html.has-custom-data:not(.portfolio-hydrated) #connectMediaVideo,
+    html.cold-hydrating:not(.portfolio-hydrated):not(.has-fast-hero) .hero-cards-cluster .hero-card-inner img,
+    html.cold-hydrating:not(.portfolio-hydrated):not(.has-fast-hero) .hero-cards-cluster .hero-card-inner video,
+    html.cold-hydrating:not(.portfolio-hydrated) .about-card-red .about-portrait-img,
+    html.cold-hydrating:not(.portfolio-hydrated) #swShowcaseSlider,
+    html.cold-hydrating:not(.portfolio-hydrated) #protoCardsGrid,
+    html.cold-hydrating:not(.portfolio-hydrated) #galleryMasonryGrid,
+    html.cold-hydrating:not(.portfolio-hydrated) #connectMediaImg,
+    html.cold-hydrating:not(.portfolio-hydrated) #connectMediaVideo {
       opacity: 0 !important;
     }
     html.has-fast-hero .hero-cards-cluster .hero-card-inner img {
@@ -218,10 +261,12 @@
     }
     .hero-cards-cluster .hero-card-inner img,
     .hero-cards-cluster .hero-card-inner video,
+    .about-card-red .about-portrait-img,
     #swShowcaseSlider,
-    .polaroid-grid,
-    .gallery-page-1,
-    .gallery-page-2 {
+    #protoCardsGrid,
+    #galleryMasonryGrid,
+    #connectMediaImg,
+    #connectMediaVideo {
       transition: opacity 0.2s ease-out;
     }
   </style>
@@ -331,7 +376,7 @@
               <div class="hero-card hero-card-1" data-index="1">
                 <div class="hero-card-parallax">
                   <div class="hero-card-inner">
-                    <img id="heroCardImg1" src="assets/images/hero_card_1.jpg" alt="Design portrait illustration" loading="eager">
+                    <img id="heroCardImg1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/hero_card_1.jpg" alt="Design portrait illustration" loading="eager">
                     <script>
                       (function(){
                         try {
@@ -355,7 +400,7 @@
               <div class="hero-card hero-card-2" data-index="2">
                 <div class="hero-card-parallax">
                   <div class="hero-card-inner">
-                    <img id="heroCardImg2" src="assets/images/hero_card_2.jpg" alt="Creative character illustration on red" loading="eager">
+                    <img id="heroCardImg2" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/hero_card_2.jpg" alt="Creative character illustration on red" loading="eager">
                     <script>
                       (function(){
                         try {
@@ -379,7 +424,7 @@
               <div class="hero-card hero-card-3" data-index="3">
                 <div class="hero-card-parallax">
                   <div class="hero-card-inner">
-                    <img id="heroCardImg3" src="assets/images/hero_card_3.jpg" alt="Blue organic macro botanical study" loading="eager">
+                    <img id="heroCardImg3" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/hero_card_3.jpg" alt="Blue organic macro botanical study" loading="eager">
                     <script>
                       (function(){
                         try {
@@ -403,7 +448,7 @@
               <div class="hero-card hero-card-4" data-index="4">
                 <div class="hero-card-parallax">
                   <div class="hero-card-inner">
-                    <img id="heroCardImg4" src="assets/images/hero_card_4.jpg" alt="Portrait illustration with glasses on soft pink" loading="eager">
+                    <img id="heroCardImg4" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/hero_card_4.jpg" alt="Portrait illustration with glasses on soft pink" loading="eager">
                     <script>
                       (function(){
                         try {
@@ -533,7 +578,7 @@
 
                 <!-- Red Portrait Card -->
                 <div class="about-card-red">
-                  <img src="assets/images/hero_card_2.jpg" alt="Illustrated character portrait of Pawan K. Kushwaha" class="about-portrait-img" loading="eager">
+                  <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/hero_card_2.jpg" alt="Illustrated character portrait of Pawan K. Kushwaha" class="about-portrait-img" loading="eager">
 
                   <!-- Yellow Radiating Strokes Inside Red Card -->
                   <svg class="about-card-rays" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#FAB81E" stroke-width="3" stroke-linecap="round" aria-hidden="true">
@@ -745,7 +790,7 @@
             <a href="projects/kinetic-chair/index.html" target="_self" class="sw-project-card" data-category="product" data-id="kinetic-chair" data-slug="kinetic-chair" data-route="/projects/kinetic-chair" aria-label="View project KINETIC CHAIR">
               <!-- Full-Bleed Media Layer -->
               <div class="sw-card-bg">
-                <img class="sw-card-bg-media" src="assets/images/work_chair.jpg" alt="Kinetic Chair Workshop Assembly" loading="eager" style="object-position: center center;">
+                <img class="sw-card-bg-media" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/work_chair.jpg" alt="Kinetic Chair Workshop Assembly" loading="eager" style="object-position: center center;">
               </div>
 
               <!-- Cinematic Gradient Overlay -->
@@ -807,7 +852,7 @@
             <a href="projects/luma/index.html" target="_self" class="sw-project-card" data-category="product" data-id="luma" data-slug="luma" data-route="/projects/luma" aria-label="View project LUMA">
               <!-- Full-Bleed Media Layer -->
               <div class="sw-card-bg">
-                <img class="sw-card-bg-media" src="assets/images/card_luma.jpg" alt="LUMA Desk Lamp" loading="eager" style="object-position: center center;">
+                <img class="sw-card-bg-media" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/card_luma.jpg" alt="LUMA Desk Lamp" loading="eager" style="object-position: center center;">
               </div>
 
               <!-- Cinematic Gradient Overlay -->
@@ -895,7 +940,7 @@
           <!-- Card 1: Drafting -->
           <div class="proto-card" data-proto="drafting">
             <div class="proto-photo">
-              <img src="assets/images/proto_drafting.jpg" alt="Technical drafting &amp; pencil dimensions" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/proto_drafting.jpg" alt="Technical drafting &amp; pencil dimensions" loading="lazy">
             </div>
             <div class="proto-card-info">
               <span class="proto-card-category">STEP 01 &bull; IDEATION</span>
@@ -906,7 +951,7 @@
           <!-- Card 2: 3D Print -->
           <div class="proto-card" data-proto="3dprint">
             <div class="proto-photo">
-              <img src="assets/images/proto_3dprint.jpg" alt="White resin mechanical joint test" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/proto_3dprint.jpg" alt="White resin mechanical joint test" loading="lazy">
             </div>
             <div class="proto-card-info">
               <span class="proto-card-category">STEP 02 &bull; RAPID PROTOTYPING</span>
@@ -917,7 +962,7 @@
           <!-- Card 3: CNC Machining -->
           <div class="proto-card" data-proto="cnc">
             <div class="proto-photo">
-              <img src="assets/images/proto_cnc.jpg" alt="Spindle machining billet components" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/proto_cnc.jpg" alt="Spindle machining billet components" loading="lazy">
             </div>
             <div class="proto-card-info">
               <span class="proto-card-category">STEP 03 &bull; PRECISION MILLING</span>
@@ -928,7 +973,7 @@
           <!-- Card 4: Illustration -->
           <div class="proto-card" data-proto="illustration">
             <div class="proto-photo">
-              <img src="assets/images/proto_illustration.jpg" alt="Sketch, Model, Make, Test, Repeat." loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/proto_illustration.jpg" alt="Sketch, Model, Make, Test, Repeat." loading="lazy">
             </div>
             <div class="proto-card-info">
               <span class="proto-card-category">STEP 04 &bull; SCALE VERIFICATION</span>
@@ -939,7 +984,7 @@
           <!-- Card 5: Extrusion -->
           <div class="proto-card" data-proto="extrusion">
             <div class="proto-photo">
-              <img src="assets/images/proto_extrusion.jpg" alt="Precision nozzle extrusion testing" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/proto_extrusion.jpg" alt="Precision nozzle extrusion testing" loading="lazy">
             </div>
             <div class="proto-card-info">
               <span class="proto-card-category">STEP 05 &bull; ADDITIVE FABRICATION</span>
@@ -950,7 +995,7 @@
           <!-- Card 6: Assembly -->
           <div class="proto-card" data-proto="assembly">
             <div class="proto-photo">
-              <img src="assets/images/proto_assembly.jpg" alt="Hands-on bench assembly &amp; fit check" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/proto_assembly.jpg" alt="Hands-on bench assembly &amp; fit check" loading="lazy">
             </div>
             <div class="proto-card-info">
               <span class="proto-card-category">STEP 06 &bull; PHYSICAL ASSEMBLY</span>
@@ -981,22 +1026,22 @@
           <div class="gallery-col" data-col="1">
             <!-- Col 1, Card 1: Tall (Row 1) -->
             <div class="gallery-card card-tall" style="order: 1;" data-caption="Alpine Pine Forest Mountain Landscape" data-src="assets/images/gallery_forest.jpg">
-              <img src="assets/images/gallery_forest.jpg" alt="Alpine pine forest mountain landscape" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_forest.jpg" alt="Alpine pine forest mountain landscape" loading="lazy">
             </div>
 
             <!-- Col 1, Card 2: Square (Row 2) -->
             <div class="gallery-card card-square" style="order: 4;" data-caption="Industrial Design CAD Wireframe Bottles" data-src="assets/images/gallery_bottles.jpg">
-              <img src="assets/images/gallery_bottles.jpg" alt="3D CAD wireframe study of modular bottle design" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_bottles.jpg" alt="3D CAD wireframe study of modular bottle design" loading="lazy">
             </div>
 
             <!-- Col 1, Card 3: Tall (Row 3) -->
             <div class="gallery-card card-tall" style="order: 7;" data-caption="Alpine Night Summit &amp; Star Trails" data-src="assets/images/gallery_peaks.jpg">
-              <img src="assets/images/gallery_peaks.jpg" alt="Snowy mountain summit under star trails at night" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_peaks.jpg" alt="Snowy mountain summit under star trails at night" loading="lazy">
             </div>
 
             <!-- Col 1, Card 4: Square (Row 4) -->
             <div class="gallery-card card-square" style="order: 10;" data-caption="Sunlit Alpine Ridge &amp; Evergreen Hills" data-src="assets/images/gallery_hills.jpg">
-              <img src="assets/images/gallery_hills.jpg" alt="Sunlit rolling green mountain ridges" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_hills.jpg" alt="Sunlit rolling green mountain ridges" loading="lazy">
             </div>
           </div>
 
@@ -1004,22 +1049,22 @@
           <div class="gallery-col" data-col="2">
             <!-- Col 2, Card 1: Square (Row 1) -->
             <div class="gallery-card card-square" style="order: 2;" data-caption="Milky Way over Frozen Alpine Lake (Astro 2024)" data-src="assets/images/gallery_astro.png">
-              <img src="assets/images/gallery_astro.png" alt="Milky Way starry night above snow covered mountain lake" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_astro.png" alt="Milky Way starry night above snow covered mountain lake" loading="lazy">
             </div>
 
             <!-- Col 2, Card 2: Tall (Row 2) -->
             <div class="gallery-card card-tall" style="order: 5;" data-caption="Macro Iridescent Green Scales Pattern" data-src="assets/images/gallery_snake_scales.jpg">
-              <img src="assets/images/gallery_snake_scales.jpg" alt="Macro iridescent green scales pattern" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_snake_scales.jpg" alt="Macro iridescent green scales pattern" loading="lazy">
             </div>
 
             <!-- Col 2, Card 3: Square (Row 3) -->
             <div class="gallery-card card-square" style="order: 8;" data-caption="Vintage Vinyl &amp; Analog Audio" data-src="assets/images/gallery_vinyl.jpg">
-              <img src="assets/images/gallery_vinyl.jpg" alt="Surreal vintage vinyl head in woolen tweed jacket" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_vinyl.jpg" alt="Surreal vintage vinyl head in woolen tweed jacket" loading="lazy">
             </div>
 
             <!-- Col 2, Card 4: Tall (Row 4) -->
             <div class="gallery-card card-tall" style="order: 11;" data-caption="Cobalt Botanical Flower Blossom Macro" data-src="assets/images/gallery_flower.jpg">
-              <img src="assets/images/gallery_flower.jpg" alt="Vivid cobalt blue botanical flower blossom macro" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_flower.jpg" alt="Vivid cobalt blue botanical flower blossom macro" loading="lazy">
             </div>
           </div>
 
@@ -1027,22 +1072,22 @@
           <div class="gallery-col" data-col="3">
             <!-- Col 3, Card 1: Tall (Row 1) -->
             <div class="gallery-card card-tall" style="order: 3;" data-caption="Water Lilies &amp; Sunlit Forest Stream" data-src="assets/images/gallery_stream.jpg">
-              <img src="assets/images/gallery_stream.jpg" alt="Sunlit lily pads and dew drops in forest stream" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_stream.jpg" alt="Sunlit lily pads and dew drops in forest stream" loading="lazy">
             </div>
 
             <!-- Col 3, Card 2: Square (Row 2) -->
             <div class="gallery-card card-square" style="order: 6;" data-caption="Studio Workbench &amp; Vintage Cameras" data-src="assets/images/gallery_studio_camera.png">
-              <img src="assets/images/gallery_studio_camera.png" alt="Vintage camera and lenses on wooden studio desk" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_studio_camera.png" alt="Vintage camera and lenses on wooden studio desk" loading="lazy">
             </div>
 
             <!-- Col 3, Card 3: Tall (Row 3) -->
             <div class="gallery-card card-tall" style="order: 9;" data-caption="Cyanotype Printmaking &amp; Vintage Camera" data-src="assets/images/gallery_cyanotype.jpg">
-              <img src="assets/images/gallery_cyanotype.jpg" alt="Cyanotype art collage with vintage rangefinder camera" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_cyanotype.jpg" alt="Cyanotype art collage with vintage rangefinder camera" loading="lazy">
             </div>
 
             <!-- Col 3, Card 4: Square (Row 4) -->
             <div class="gallery-card card-square" style="order: 12;" data-caption="Glacial Moraine Lake Reflections" data-src="assets/images/gallery_moraine_lake.png">
-              <img src="assets/images/gallery_moraine_lake.png" alt="Turquoise alpine glacial Moraine lake surrounded by peaks" loading="lazy">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/gallery_moraine_lake.png" alt="Turquoise alpine glacial Moraine lake surrounded by peaks" loading="lazy">
             </div>
           </div>
         </div>
@@ -1054,7 +1099,7 @@
       <div class="connect-frame">
         <!-- Media Banner: Image or Video as in Reference Design -->
         <div class="connect-media-wrap" id="connectMediaWrap">
-          <img src="assets/images/footer_media.jpg" alt="Industrial design prototyping workshop assembly" class="connect-media-asset" id="connectMediaImg" loading="eager">
+          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback-src="assets/images/footer_media.jpg" alt="Industrial design prototyping workshop assembly" class="connect-media-asset" id="connectMediaImg" loading="eager">
           <video class="connect-media-video" id="connectMediaVideo" autoplay muted loop playsinline style="display:none;"></video>
         </div>
 
@@ -1204,8 +1249,8 @@
   </button>
 
   <script src="lenis.min.js"></script>
-  <script src="data-manager.js?v=2026.10.21.sync_v18"></script>
-  <script src="components.js?v=2026.10.21.sync_v18"></script>
-  <script src="app.js?v=2026.10.21.sync_v18"></script>
+  <script src="data-manager.js?v=2026.10.21.sync_v19"></script>
+  <script src="components.js?v=2026.10.21.sync_v19"></script>
+  <script src="app.js?v=2026.10.21.sync_v19"></script>
 </body>
 </html>

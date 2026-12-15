@@ -2492,11 +2492,34 @@
           }
         };
 
+        const earlyPromise = (!forceAdopt && typeof window !== 'undefined' && window.__EARLY_REMOTE_FETCH_PROMISE)
+          ? window.__EARLY_REMOTE_FETCH_PROMISE
+          : null;
+        if (earlyPromise) {
+          window.__EARLY_REMOTE_FETCH_PROMISE = null;
+        }
+        let earlyResolved = null;
+        const getEarlyResolved = async () => {
+          if (!earlyPromise) return null;
+          if (!earlyResolved) {
+            try { earlyResolved = await earlyPromise; } catch (_) { earlyResolved = {}; }
+          }
+          return earlyResolved;
+        };
+
         const fetchServerCandidate = async () => {
           if (!isHttp) return;
           try {
+            const early = await getEarlyResolved();
+            if (early && early.server && early.server.data) {
+              if (early.server.etag) this._lastServerEtag = early.server.etag;
+              this._lastServerData = early.server.data;
+              candidates.push(early.server);
+              return;
+            }
+            const isResearchDir = window.location.pathname.includes('/projects/') && window.location.pathname.includes('/research');
             const isSubdir = window.location.pathname.includes('/projects/');
-            const serverUrl = isSubdir ? '../../portfolio-data.json' : '/portfolio-data.json';
+            const serverUrl = isResearchDir ? '../../../portfolio-data.json' : (isSubdir ? '../../portfolio-data.json' : '/portfolio-data.json');
             const headers = {};
             if (!forceAdopt && this._lastServerEtag) {
               headers['If-None-Match'] = this._lastServerEtag;
@@ -2557,6 +2580,11 @@
         const fetchGitHubCandidate = async () => {
           if (!cleanRepo) return;
           try {
+            const early = await getEarlyResolved();
+            if (early && early.github && early.github.data) {
+              candidates.push(early.github);
+              return;
+            }
             const ghRawUrl = `https://raw.githubusercontent.com/${cleanRepo}/${targetBranch}/${targetPath}?t=${Date.now()}`;
             const ghRes = await fetchWithTimeout(ghRawUrl, { cache: 'no-store' }, 2800);
             if (ghRes.ok) {
