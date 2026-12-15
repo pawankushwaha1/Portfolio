@@ -485,119 +485,6 @@
       "desc1": "A mindful living and alpine meditation app designed with calm typography and serene pacing. BREATHE synchronizes breathing cadences with subtle linear resonant haptic pulses. By pairing a pebble-sized pocket stone with an iOS companion, users regulate stress without gazing at glowing screens."
     },
     {
-      "id": "breathe",
-      "category": "uiux",
-      "categoryLabel": "UI/UX DESIGN",
-      "shortTitle": "BREATHE",
-      "title": "BREATHE — Mindful Living & Alpine Meditation App",
-      "tag": "Figma Prototype",
-      "image": "assets/images/work_breathe.png",
-      "shortDesc": "A mindful living and alpine meditation app designed with calm typography and..",
-      "description": "A mindful living and alpine meditation app designed with calm typography and serene pacing. BREATHE synchronizes breathing cadences with subtle linear resonant haptic pulses. By pairing a pebble-sized pocket stone with an iOS companion, users regulate stress without gazing at glowing screens.",
-      "timeline": "5 Months (2023 - 2024)",
-      "role": "Product Designer & Interaction Architect",
-      "tools": "Figma, Principle, Swift / CoreHaptics, Soft-Touch Silicone Overmolding",
-      "deliverable": "Complete Design System, BLE Communication Specs, High-Fi Prototype",
-      "showcaseImages": [
-        {
-          "src": "https://i.postimg.cc/Ls8w9xFQ/Artboard-10final-design.png",
-          "alt": "Breathe Meditation Mobile Application Experience",
-          "isVideo": false,
-          "mediaType": "image"
-        },
-        {
-          "src": "assets/images/work_pulse.jpg",
-          "alt": "Biometric Heart Rate & Respiratory Biofeedback",
-          "isVideo": false,
-          "mediaType": "image"
-        },
-        {
-          "src": "assets/images/work_aether.jpg",
-          "alt": "Ambient Soundscape Mixing & Haptic Feedback",
-          "isVideo": false,
-          "mediaType": "image"
-        }
-      ],
-      "processImages": [
-        {
-          "src": "assets/images/proto_drafting.jpg",
-          "alt": "User Journey Wireframes & Breath Timing Cadence",
-          "isVideo": false,
-          "mediaType": "image"
-        },
-        {
-          "src": "assets/images/proto_cad.jpg",
-          "alt": "Wearable Haptic Transducer Housing Layout",
-          "isVideo": false,
-          "mediaType": "image"
-        },
-        {
-          "src": "assets/images/proto_assembly.jpg",
-          "alt": "Usability Testing Rig & Heart-Rate Telemetry Log",
-          "isVideo": false,
-          "mediaType": "image"
-        }
-      ],
-      "status": "published",
-      "slug": "breathe",
-      "featured": false,
-      "order": 10,
-      "createdAt": "2026-09-01",
-      "updatedAt": "2026-09-27",
-      "publishedAt": "2026-09-27",
-      "route": "/projects/breathe",
-      "desc2": "",
-      "projectBrief": "A mindful living and alpine meditation app designed with calm typography and..",
-      "brief": "A mindful living and alpine meditation app designed with calm typography and..",
-      "desc1": "A mindful living and alpine meditation app designed with calm typography and serene pacing. BREATHE synchronizes breathing cadences with subtle linear resonant haptic pulses. By pairing a pebble-sized pocket stone with an iOS companion, users regulate stress without gazing at glowing screens.",
-      "features": [
-        {
-          "label": "User-centric flow",
-          "icon": "flow"
-        },
-        {
-          "label": "Adaptive telemetry",
-          "icon": "telemetry"
-        },
-        {
-          "label": "Design system tokens",
-          "icon": "token"
-        },
-        {
-          "label": "Micro-interactions",
-          "icon": "interaction"
-        },
-        {
-          "label": "Interactive wireframes",
-          "icon": "wireframe"
-        },
-        {
-          "label": "Usability benchmark",
-          "icon": "testing"
-        }
-      ],
-      "focalPoint": "center center",
-      "mediaType": "image",
-      "wavesAnimation": false,
-      "viewResearch": false,
-      "showViewResearch": false,
-      "showCoverTitle": false,
-      "coverTitle": false,
-      "showShowcaseHeader": true,
-      "showcaseHeaderTitle": "",
-      "showcaseHeaderSubtitle": "",
-      "showcaseHeaderTag": "",
-      "showVerticalSection": null,
-      "verticalSectionTitle": "",
-      "verticalSectionSubtitle": "",
-      "verticalSectionTag": "",
-      "mobileImage": "",
-      "mobileThumbnail": "",
-      "video": "",
-      "videoUrl": "",
-      "verticalImages": []
-    },
-    {
       "id": "cordless-sander",
       "category": "product",
       "categoryLabel": "PRODUCT DESIGN",
@@ -1737,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:28:43.909Z",
+  "updatedAt": "2026-12-15T16:29:00.851Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
