@@ -720,17 +720,6 @@
       "video": "",
       "tilt": "tilt-slight-right",
       "isExtra": true
-    },
-    {
-      "id": "proto_1797353613895",
-      "step": "STEP 09",
-      "tag": "STEP 09 • RAPID PROTOTYPING",
-      "title": "New fabrication & assembly test",
-      "mediaType": "image",
-      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0014.jpg",
-      "video": "",
-      "tilt": "tilt-left",
-      "isExtra": true
     }
   ],
   "protoTagline": "Design. Make. Explore.",
@@ -1635,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:53:37.796Z",
+  "updatedAt": "2026-12-15T16:53:55.471Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
