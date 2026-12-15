@@ -672,7 +672,7 @@
       "tag": "STEP 04 • SCALE VERIFICATION",
       "title": "Sketch, Model, Make, Test, Repeat.",
       "mediaType": "image",
-      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0003.jpg",
+      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
       "video": "",
       "tilt": "tilt-slight-right",
       "isExtra": false
@@ -683,7 +683,7 @@
       "tag": "STEP 05 • ADDITIVE FABRICATION",
       "title": "Precision nozzle extrusion testing",
       "mediaType": "image",
-      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0006.jpg",
       "video": "",
       "tilt": "tilt-left",
       "isExtra": true
@@ -1624,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:44:42.575Z",
+  "updatedAt": "2026-12-15T16:44:58.210Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
