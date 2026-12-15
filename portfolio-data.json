@@ -661,14 +661,128 @@
       ],
       "showcaseImages": [
         {
-          "src": "assets/images/work_luma.jpg",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/1%20Cordless%20Pen%20Sander.png",
           "alt": "Overview 1",
           "isVideo": false,
           "mediaType": "image"
         },
         {
-          "src": "assets/images/card_gantri.jpg",
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/02%20%20Product%20Overview.png",
           "alt": "Overview 2",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/03%20How%20the%20Product%20Works.png",
+          "alt": "CORDLESS SANDER Overview 3",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/04%20Product%20Specifications.png",
+          "alt": "CORDLESS SANDER Overview 4",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/05%20Competitive%20Benchmarking.png",
+          "alt": "CORDLESS SANDER Overview 5",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/06%20MOTION,%20SPEED%20&%20POWER.png",
+          "alt": "CORDLESS SANDER Overview 6",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/07%20%20FORM,%20CONTROL%20&%20ACCESSORIES.png",
+          "alt": "CORDLESS SANDER Overview 7",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/08%20Benchmark%20Synthesis.png",
+          "alt": "CORDLESS SANDER Overview 8",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/09%20%20Voice%20of%20Customer.png",
+          "alt": "CORDLESS SANDER Overview 9",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/10%20SWOT%20Analysis.png",
+          "alt": "CORDLESS SANDER Overview 10",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/11%20%20ACCESS%20FM.png",
+          "alt": "CORDLESS SANDER Overview 11",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/12%20%20User%20Journey.png",
+          "alt": "CORDLESS SANDER Overview 12",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/13%20%20Functional%20Architecture.png",
+          "alt": "CORDLESS SANDER Overview 13",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/14%20Lifecycle%20&%20Repair.png",
+          "alt": "CORDLESS SANDER Overview 14",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/15%20Opportunity%20Prioritization.png",
+          "alt": "CORDLESS SANDER Overview 15",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/16%20%20Design%20Requirements.png",
+          "alt": "CORDLESS SANDER Overview 16",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/17%20%20Battery%20Swap%20Concept.png",
+          "alt": "CORDLESS SANDER Overview 17",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/18%20%20Battery%20Swap%20Interaction.png",
+          "alt": "CORDLESS SANDER Overview 18",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/19%20%20Prototype%20Development.png",
+          "alt": "CORDLESS SANDER Overview 19",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/20%20Validation%20Plan.png",
+          "alt": "CORDLESS SANDER Overview 20",
+          "isVideo": false,
+          "mediaType": "image"
+        },
+        {
+          "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/21%20%20Conclusion%20&%20Next%20Steps.png",
+          "alt": "CORDLESS SANDER Overview 21",
           "isVideo": false,
           "mediaType": "image"
         }
@@ -1676,7 +1790,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T12:18:58.012Z",
+  "updatedAt": "2026-12-15T12:22:51.231Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
