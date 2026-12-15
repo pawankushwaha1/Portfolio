@@ -646,9 +646,9 @@
     },
     {
       "id": "3dprint",
-      "step": "STEP 02",
-      "tag": "STEP 02 • RAPID PROTOTYPING",
-      "title": "White resin mechanical joint test",
+      "step": "STEP 9",
+      "tag": "WELLNESS JOURNEY",
+      "title": "Using Adobe Illustrator",
       "mediaType": "image",
       "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/WhatsApp%20Image%202026-04-05%20at%201.42.42%20AM.jpeg",
       "video": "",
@@ -1624,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T17:23:33.312Z",
+  "updatedAt": "2026-12-15T17:25:00.497Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
