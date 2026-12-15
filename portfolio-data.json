@@ -689,12 +689,23 @@
       "isExtra": true
     },
     {
+      "id": "assembly",
+      "step": "STEP 06",
+      "tag": "STEP 06 • PHYSICAL ASSEMBLY",
+      "title": "Hands-on bench assembly & fit check",
+      "mediaType": "image",
+      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
+      "video": "",
+      "tilt": "tilt-right",
+      "isExtra": true
+    },
+    {
       "id": "cad",
       "step": "STEP 07",
       "tag": "STEP 07 • PARAMETRIC CAD",
       "title": "3D mechanical chassis surface model",
       "mediaType": "image",
-      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0014.jpg",
       "video": "",
       "tilt": "tilt-slight-left",
       "isExtra": true
@@ -1613,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:52:48.062Z",
+  "updatedAt": "2026-12-15T16:52:53.401Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
