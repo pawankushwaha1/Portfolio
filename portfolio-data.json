@@ -694,7 +694,7 @@
       "tag": "STEP 06 • PHYSICAL ASSEMBLY",
       "title": "Hands-on bench assembly & fit check",
       "mediaType": "image",
-      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0014.jpg",
       "video": "",
       "tilt": "tilt-right",
       "isExtra": true
@@ -708,6 +708,17 @@
       "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
       "video": "",
       "tilt": "tilt-slight-left",
+      "isExtra": true
+    },
+    {
+      "id": "scale",
+      "step": "STEP 08",
+      "tag": "STEP 08 • SCALE STUDY",
+      "title": "Ergonomic miniature study models",
+      "mediaType": "image",
+      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
+      "video": "",
+      "tilt": "tilt-slight-right",
       "isExtra": true
     }
   ],
@@ -1613,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:51:58.140Z",
+  "updatedAt": "2026-12-15T16:52:02.737Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
