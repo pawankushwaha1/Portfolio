@@ -974,7 +974,7 @@
       "wavesAnimation": false,
       "viewResearch": false,
       "showViewResearch": false,
-      "showShowcaseHeader": true,
+      "showShowcaseHeader": false,
       "showcaseHeaderTitle": "VISUAL SHOWCASE",
       "showcaseHeaderSubtitle": "Form, ergonomics, and production detail studies.",
       "showcaseHeaderTag": "DESIGN ARCHITECTURE 16:9 SHOWCASE",
@@ -1624,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T17:41:21.167Z",
+  "updatedAt": "2026-12-15T17:41:25.410Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
