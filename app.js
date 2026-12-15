@@ -150,12 +150,7 @@ async function startApp() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  if (window.PortfolioMediaDB && typeof window.PortfolioMediaDB.waitForReady === 'function') {
-    await window.PortfolioMediaDB.waitForReady(800);
-  }
-  startApp();
-
-  // Listen for IndexedDB preloading completion to re-hydrate any late-arriving media
+  // Register live-update listeners BEFORE any async awaits so early remote sync never drops
   window.addEventListener('portfolioMediaReady', () => {
     hydrateHeroCardsFast();
     hydratePortfolioFromData();
@@ -169,6 +164,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       hydratePortfolioFromData();
     }
   });
+
+  if (window.PortfolioMediaDB && typeof window.PortfolioMediaDB.waitForReady === 'function') {
+    await window.PortfolioMediaDB.waitForReady(800);
+  }
+  startApp();
 
   // 2. Cross-tab storage event
   window.addEventListener('storage', (e) => {

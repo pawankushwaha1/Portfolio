@@ -2413,6 +2413,20 @@
      * Automatically synchronizes fresh devices, phones, and tablets with the latest published edits
      */
     async loadRemoteData() {
+      if (this._remoteLoadPromise) {
+        return await this._remoteLoadPromise;
+      }
+      this._remoteLoadPromise = (async () => {
+        try {
+          return await this._executeLoadRemoteData();
+        } finally {
+          this._remoteLoadPromise = null;
+        }
+      })();
+      return await this._remoteLoadPromise;
+    },
+
+    async _executeLoadRemoteData() {
       try {
         const cloudCfg = this.getCloudSyncConfig();
         const candidates = [];
@@ -2545,8 +2559,22 @@
           }
 
           if (shouldAdopt) {
-            if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(remoteData));
             window._activePortfolioData = remoteData;
+            if (typeof localStorage !== 'undefined') {
+              try {
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(remoteData));
+              } catch (quotaErr) {
+                try {
+                  for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && (k.startsWith('fast_media_') || k.startsWith('fast_hero_card_') || k.startsWith('portfolio_cache_'))) {
+                      localStorage.removeItem(k);
+                    }
+                  }
+                  localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(remoteData));
+                } catch (_) {}
+              }
+            }
 
             // Cache fast hero cards synchronously so page refresh is instant
             if (remoteData.heroCards && Array.isArray(remoteData.heroCards)) {
