@@ -3496,23 +3496,32 @@ function hydratePortfolioFromData() {
 
   // 3. Prototyping Section (3-column responsive grid with normal scrolling)
   if (data.prototypes && Array.isArray(data.prototypes)) {
-    const resolveMedia = (src) => (window.PortfolioMediaDB ? window.PortfolioMediaDB.resolveUrlSync(src) : src) || '';
+    const isSpacerSvgProto = (v) => typeof v === 'string' && v.startsWith('data:image/svg+xml') && (v.includes('width="1"') || v.includes("viewBox='0 0 1 1'") || v.includes('viewBox="0 0 1 1"'));
+    const cleanProtoVal = (v) => (!v || isSpacerSvgProto(v)) ? '' : v;
+    const resolveMedia = (src) => {
+      const cleaned = cleanProtoVal(src);
+      if (!cleaned) return '';
+      return (window.PortfolioMediaDB ? window.PortfolioMediaDB.resolveUrlSync(cleaned) : cleaned) || '';
+    };
 
     const makeProtoCard = (pt, idx) => {
       const card = document.createElement('div');
-      card.className = 'proto-card';
+      card.className = 'proto-card is-revealed';
+      card.style.opacity = '1';
       card.setAttribute('data-proto', pt.id || `proto-${idx}`);
 
       const ptVideo = resolveMedia(pt.video);
       const ptSrc = resolveMedia(pt.src);
       const isVideo = Boolean(
-        (pt.mediaType === 'video' && ptVideo) ||
-        (!pt.mediaType && ptVideo && !ptSrc) ||
-        (ptVideo && (window.PortfolioData?.isMediaVideo ? window.PortfolioData.isMediaVideo(ptVideo) : /\.(mp4|webm|mov|m4v|ogv)($|\?|#)/i.test(ptVideo)))
+        pt.mediaType !== 'image' && (
+          (pt.mediaType === 'video' && ptVideo) ||
+          (!pt.mediaType && ptVideo && !ptSrc) ||
+          (ptVideo && (window.PortfolioData?.isMediaVideo ? window.PortfolioData.isMediaVideo(ptVideo) : /\.(mp4|webm|mov|m4v|ogv)($|\?|#)/i.test(ptVideo)))
+        )
       );
       const mediaTag = isVideo
         ? `<video src="${ptVideo}" autoplay muted loop playsinline webkit-playsinline></video>`
-        : `<img src="${ptSrc || 'assets/images/proto_drafting.jpg'}" alt="${pt.title || ''}" loading="lazy" onerror="this.src='assets/images/proto_drafting.jpg'">`;
+        : `<img src="${ptSrc || 'assets/images/proto_drafting.jpg'}" alt="${pt.title || ''}" loading="eager" onerror="this.src='assets/images/proto_drafting.jpg'">`;
 
       const categoryText = pt.category || pt.tag || `STEP 0${idx + 1} \u2022 RAPID PROTOTYPING`;
       const captionText = pt.title || pt.caption || '';

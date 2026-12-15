@@ -452,6 +452,8 @@ function setupMediaUrlEnhancers() {
             if (id === 'fieldProjImage') window.updateProjMediaTypeUI?.('image');
             if (id === 'fieldGalleryVideo') window.updateGalleryMediaTypeUI?.('video');
             if (id === 'fieldGallerySrc') window.updateGalleryMediaTypeUI?.('image');
+            if (id === 'fieldProtoVideo') window.updateProtoMediaTypeUI?.('video');
+            if (id === 'fieldProtoSrc') window.updateProtoMediaTypeUI?.('image');
 
             input.value = norm.url;
             input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -4016,9 +4018,11 @@ function renderPrototypingGrid() {
   protos.forEach((p, index) => {
     const isFirst = (index === 0);
     const isLast = (index === protos.length - 1);
-    const isVideo = Boolean((p.mediaType === 'video' && p.video) || (!p.mediaType && p.video && !p.src));
-    const resolvedVideo = resolveMediaAdmin(p.video);
-    const resolvedImg = resolveMediaAdmin(p.src) || 'assets/images/proto_drafting.jpg';
+    const cleanPImg = cleanAdminMediaVal(p.src);
+    const cleanPVid = cleanAdminMediaVal(p.video);
+    const isVideo = Boolean(p.mediaType !== 'image' && ((p.mediaType === 'video' && cleanPVid) || (!p.mediaType && cleanPVid && !cleanPImg)));
+    const resolvedVideo = resolveMediaAdmin(cleanPVid);
+    const resolvedImg = resolveMediaAdmin(cleanPImg) || 'assets/images/proto_drafting.jpg';
 
     const mediaHtml = isVideo
       ? `<video src="${resolvedVideo}" class="proto-admin-thumb" autoplay muted loop playsinline></video>`
@@ -4061,20 +4065,22 @@ function openProtoModal(protoToEdit = null) {
 
   if (protoToEdit) {
     heading.textContent = `Edit Prototyping Card: ${protoToEdit.step || protoToEdit.tag}`;
+    const cleanProtoImg = cleanAdminMediaVal(protoToEdit.src);
+    const cleanProtoVid = cleanAdminMediaVal(protoToEdit.video);
     setVal('editProtoId', protoToEdit.id);
     setVal('fieldProtoTag', protoToEdit.tag);
     setVal('fieldProtoTitle', protoToEdit.title);
-    setVal('fieldProtoSrc', protoToEdit.src);
-    setVal('fieldProtoVideo', protoToEdit.video || '');
+    setVal('fieldProtoSrc', cleanProtoImg);
+    setVal('fieldProtoVideo', cleanProtoVid);
     setVal('fieldProtoTilt', protoToEdit.tilt || 'tilt-left');
     if (document.getElementById('fieldProtoIsExtra')) {
       document.getElementById('fieldProtoIsExtra').checked = Boolean(protoToEdit.isExtra);
     }
     const prev = document.getElementById('fieldProtoPreview');
-    if (prev) prev.src = resolveMediaAdmin(protoToEdit.src);
+    if (prev) prev.src = cleanProtoImg ? resolveMediaAdmin(cleanProtoImg) : 'assets/images/proto_drafting.jpg';
     const vidPrev = document.getElementById('fieldProtoVideoPreview');
     if (vidPrev) {
-      const resV = resolveMediaAdmin(protoToEdit.video);
+      const resV = resolveMediaAdmin(cleanProtoVid);
       vidPrev.src = resV || '';
       if (resV) {
         vidPrev.muted = true;
@@ -4082,7 +4088,7 @@ function openProtoModal(protoToEdit = null) {
       }
     }
 
-    const mType = protoToEdit.mediaType || (protoToEdit.video && !protoToEdit.src ? 'video' : 'image');
+    const mType = protoToEdit.mediaType || (cleanProtoVid && !cleanProtoImg ? 'video' : 'image');
     if (window.updateProtoMediaTypeUI) window.updateProtoMediaTypeUI(mType);
   } else {
     heading.textContent = 'Add Prototyping Card';
@@ -4113,11 +4119,12 @@ function saveProtoRecord() {
   const editId = document.getElementById('editProtoId').value.trim();
   const tag = document.getElementById('fieldProtoTag').value.trim();
   const title = document.getElementById('fieldProtoTitle').value.trim();
-  const src = document.getElementById('fieldProtoSrc').value.trim() || 'assets/images/proto_drafting.jpg';
-  const video = document.getElementById('fieldProtoVideo')?.value.trim() || '';
+  const rawProtoSrc = cleanAdminMediaVal(document.getElementById('fieldProtoSrc').value);
+  const src = rawProtoSrc || 'assets/images/proto_drafting.jpg';
+  const video = cleanAdminMediaVal(document.getElementById('fieldProtoVideo')?.value || '');
   const tilt = document.getElementById('fieldProtoTilt')?.value || 'tilt-left';
   const isExtra = document.getElementById('fieldProtoIsExtra') ? document.getElementById('fieldProtoIsExtra').checked : false;
-  const mediaTypeVal = document.querySelector('input[name="protoMediaType"]:checked')?.value || (video && !src ? 'video' : 'image');
+  const mediaTypeVal = document.querySelector('input[name="protoMediaType"]:checked')?.value || (video && !rawProtoSrc ? 'video' : 'image');
 
   const data = PortfolioData.get();
   data.prototypes = data.prototypes || [];
@@ -4135,12 +4142,27 @@ function saveProtoRecord() {
     data.prototypes.push(protoObj);
   }
 
-  PortfolioData.save(data);
+  PortfolioData.save(data, { skipCloudPush: true });
   syncPreviewIframe();
   document.getElementById('modalProto').classList.remove('active');
   renderPrototypingGrid();
   updateDashboardStats();
-  showToast('Prototyping step saved & published live to website!', 'success');
+
+  const cloudCfg = PortfolioData.getCloudSyncConfig ? PortfolioData.getCloudSyncConfig() : null;
+  if (cloudCfg && cloudCfg.enabled && cloudCfg.autoPushOnSave) {
+    showToast('⏳ Syncing Prototyping step to GitHub & live website...', 'info');
+    PortfolioData.pushToCloud(data).then(res => {
+      if (res && res.success) {
+        showToast('🌐 Prototyping step pushed live to GitHub & all devices!', 'success');
+      } else {
+        showToast('⚠️ Saved locally, but GitHub sync failed: ' + (res?.error || 'Unknown error'), 'warning');
+      }
+    }).catch(err => {
+      showToast('⚠️ Saved locally, sync error: ' + err.message, 'warning');
+    });
+  } else {
+    showToast('Prototyping step saved locally!', 'success');
+  }
 }
 
 window.editProto = function(id) {

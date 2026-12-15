@@ -2419,7 +2419,11 @@
 
         // 1. Same-Origin Server / Hosting (/portfolio-data.json)
         // Direct edge CDN fetch (< 30ms latency) with Cache-Control: no-cache, no-store
-        if (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
+        const isHttp = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http'));
+        const isLocalDev = isHttp && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+        const fetchServerCandidate = async () => {
+          if (!isHttp) return;
           try {
             const isSubdir = window.location.pathname.includes('/projects/');
             const serverPaths = [
@@ -2441,11 +2445,11 @@
               } catch(_) {}
             }
           } catch(e) {}
-        }
+        };
 
         // 2. Cloud Sync Endpoint if configured (JSONBin / Supabase / Custom REST)
-        // Sub-second real-time global database sync (< 1s worldwide)
-        if (cloudCfg && cloudCfg.enabled && cloudCfg.endpointUrl) {
+        const fetchCloudCandidate = async () => {
+          if (!(cloudCfg && cloudCfg.enabled && cloudCfg.endpointUrl)) return;
           try {
             let fetchUrl = cloudCfg.endpointUrl;
             if (cloudCfg.provider === 'jsonbin' || fetchUrl.includes('jsonbin.io')) {
@@ -2469,15 +2473,16 @@
           } catch(cErr) {
             console.warn('Cloud sync fetch note:', cErr);
           }
-        }
+        };
 
-        // 3. GitHub Direct Raw (Fallback)
+        // 3. GitHub Direct Raw (Fetched in parallel on hosted deployments so Admin edits appear instantly before Vercel rebuild completes)
         const targetRepo = (cloudCfg && cloudCfg.githubRepo) ? cloudCfg.githubRepo : 'pawankushwaha1/Portfolio';
         const targetBranch = (cloudCfg && cloudCfg.githubBranch) ? cloudCfg.githubBranch : 'main';
         const targetPath = (cloudCfg && cloudCfg.githubPath) ? cloudCfg.githubPath : 'portfolio-data.json';
         const cleanRepo = targetRepo.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
 
-        if (cleanRepo && candidates.length === 0) {
+        const fetchGitHubCandidate = async () => {
+          if (!cleanRepo) return;
           try {
             const ghRawUrl = `https://raw.githubusercontent.com/${cleanRepo}/${targetBranch}/${targetPath}?t=${Date.now()}`;
             const ghRes = await fetch(ghRawUrl, { cache: 'no-store' });
@@ -2491,12 +2496,24 @@
           } catch(ghErr) {
             console.warn('GitHub direct fetch note:', ghErr);
           }
+        };
+
+        if (isLocalDev && !(cloudCfg && cloudCfg.enabled)) {
+          await Promise.allSettled([fetchServerCandidate(), fetchCloudCandidate()]);
+          if (candidates.length === 0) await fetchGitHubCandidate();
+        } else {
+          await Promise.allSettled([fetchServerCandidate(), fetchCloudCandidate(), fetchGitHubCandidate()]);
         }
 
         if (candidates.length === 0) return { adopted: false };
 
-        // Sort so the newest published version always wins
-        candidates.sort((a, b) => b.time - a.time);
+        // Sort so the newest published version always wins (prefer server on exact tie)
+        candidates.sort((a, b) => {
+          if (b.time !== a.time) return b.time - a.time;
+          if (a.source === 'server') return -1;
+          if (b.source === 'server') return 1;
+          return 0;
+        });
         const best = candidates[0];
         const remoteData = best.data;
         const source = best.source;
