@@ -678,6 +678,17 @@
       "isExtra": false
     },
     {
+      "id": "assembly",
+      "step": "STEP 06",
+      "tag": "STEP 06 • PHYSICAL ASSEMBLY",
+      "title": "Hands-on bench assembly & fit check",
+      "mediaType": "image",
+      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
+      "video": "",
+      "tilt": "tilt-right",
+      "isExtra": true
+    },
+    {
       "id": "extrusion",
       "step": "STEP 05",
       "tag": "STEP 05 • ADDITIVE FABRICATION",
@@ -700,14 +711,14 @@
       "isExtra": true
     },
     {
-      "id": "assembly",
-      "step": "STEP 06",
-      "tag": "STEP 06 • PHYSICAL ASSEMBLY",
-      "title": "Hands-on bench assembly & fit check",
+      "id": "scale",
+      "step": "STEP 08",
+      "tag": "STEP 08 • SCALE STUDY",
+      "title": "Ergonomic miniature study models",
       "mediaType": "image",
       "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
       "video": "",
-      "tilt": "tilt-right",
+      "tilt": "tilt-slight-right",
       "isExtra": true
     }
   ],
@@ -1613,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:54:05.661Z",
+  "updatedAt": "2026-12-15T16:54:10.129Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
