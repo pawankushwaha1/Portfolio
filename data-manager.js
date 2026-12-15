@@ -2337,8 +2337,19 @@
             throw new Error(`GitHub error (${putRes ? putRes.status : 'network'}): ${parsedMsg}`);
           }
 
-          cfg.lastSyncTime = new Date().toISOString();
+          cfg.lastSyncTime = portable.updatedAt || new Date().toISOString();
           this.saveCloudSyncConfig(cfg);
+          try {
+            if (typeof localStorage !== 'undefined') {
+              const curRaw = localStorage.getItem(STORAGE_KEY_DATA);
+              if (curRaw) {
+                const curParsed = JSON.parse(curRaw);
+                curParsed.updatedAt = portable.updatedAt;
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(curParsed));
+                if (window._activePortfolioData) window._activePortfolioData.updatedAt = portable.updatedAt;
+              }
+            }
+          } catch(_) {}
           window.dispatchEvent(new CustomEvent('portfolioCloudSyncSuccess', { detail: { provider: 'github', timestamp: cfg.lastSyncTime } }));
           return { success: true, provider: 'github', timestamp: cfg.lastSyncTime };
         } catch(ghErr) {
@@ -2412,13 +2423,13 @@
      * Load published portfolio data from server (portfolio-data.json) or Cloud Database
      * Automatically synchronizes fresh devices, phones, and tablets with the latest published edits
      */
-    async loadRemoteData() {
-      if (this._remoteLoadPromise) {
+    async loadRemoteData(forceAdopt = false) {
+      if (this._remoteLoadPromise && !forceAdopt) {
         return await this._remoteLoadPromise;
       }
       this._remoteLoadPromise = (async () => {
         try {
-          return await this._executeLoadRemoteData();
+          return await this._executeLoadRemoteData(forceAdopt);
         } finally {
           this._remoteLoadPromise = null;
         }
@@ -2426,7 +2437,7 @@
       return await this._remoteLoadPromise;
     },
 
-    async _executeLoadRemoteData() {
+    async _executeLoadRemoteData(forceAdopt = false) {
       try {
         const cloudCfg = this.getCloudSyncConfig();
         const candidates = [];
@@ -2536,9 +2547,12 @@
           const localRaw = (typeof localStorage !== 'undefined') ? localStorage.getItem(STORAGE_KEY_DATA) : null;
           let shouldAdopt = false;
 
-          const isViewer = (typeof window !== 'undefined' && window.location && !window.location.pathname.includes('admin.html'));
+          const isAdminPage = (typeof window !== 'undefined' && window.location && window.location.pathname.toLowerCase().includes('admin'));
+          const isViewer = !isAdminPage;
 
           if (!localRaw) {
+            shouldAdopt = true;
+          } else if (forceAdopt) {
             shouldAdopt = true;
           } else {
             try {
@@ -2546,11 +2560,19 @@
               const remoteTime = remoteData.updatedAt ? new Date(remoteData.updatedAt).getTime() : 0;
               const localTime = localParsed.updatedAt ? new Date(localParsed.updatedAt).getTime() : 0;
 
-              if (remoteTime > localTime || remoteData.updatedAt !== localParsed.updatedAt) {
-                shouldAdopt = true;
-              } else if (isViewer) {
-                if (JSON.stringify(remoteData) !== localRaw) {
+              if (isAdminPage) {
+                // Inside Admin Panel: NEVER overwrite active local edits with older/same CDN data
+                if (remoteTime > localTime + 5000) {
                   shouldAdopt = true;
+                }
+              } else {
+                // Live Viewer: adopt strictly newer timestamps, or exact tie if content changed; NEVER revert to older data
+                if (remoteTime > localTime) {
+                  shouldAdopt = true;
+                } else if (remoteTime === localTime && remoteTime > 0 && isViewer) {
+                  if (JSON.stringify(remoteData) !== localRaw) {
+                    shouldAdopt = true;
+                  }
                 }
               }
             } catch(e) {
@@ -2867,14 +2889,17 @@
   window.DEFAULT_PORTFOLIO_DATA = DEFAULT_PORTFOLIO_DATA;
   window.PortfolioData = PortfolioData;
 
-  // Automatically start remote/cloud synchronization in the background
+  // Automatically start remote/cloud synchronization in the background (viewer pages, or empty admin storage)
   try {
-    PortfolioData.loadRemoteData();
+    const isAdminWin = (typeof window !== 'undefined' && window.location && window.location.pathname.toLowerCase().includes('admin'));
+    if (!isAdminWin || !localStorage.getItem(STORAGE_KEY_DATA)) {
+      PortfolioData.loadRemoteData();
+    }
   } catch(e) {}
 
 
-  // Auto-detect fresh updates on visibility change or window focus
-  if (typeof document !== 'undefined') {
+  // Auto-detect fresh updates on visibility change or window focus (viewer pages only so Admin edits are never overwritten)
+  if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.location && !window.location.pathname.toLowerCase().includes('admin')) {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && window.PortfolioData) {
         window.PortfolioData.loadRemoteData();

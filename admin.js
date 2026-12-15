@@ -5545,7 +5545,7 @@ function initCloudSyncManager() {
       btnPullCloud.innerHTML = '<span>⏳ Pulling from Cloud...</span>';
 
       try {
-        const res = await PortfolioData.loadRemoteData();
+        const res = await PortfolioData.loadRemoteData(true);
         if (res.adopted) {
           refreshAllPanels();
           showToast(`⬇️ Successfully loaded latest data from ${res.source.toUpperCase()}!`, 'success');
