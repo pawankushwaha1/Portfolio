@@ -700,14 +700,14 @@
       "isExtra": true
     },
     {
-      "id": "scale",
-      "step": "STEP 08",
-      "tag": "STEP 08 • SCALE STUDY",
-      "title": "Ergonomic miniature study models",
+      "id": "cad",
+      "step": "STEP 07",
+      "tag": "STEP 07 • PARAMETRIC CAD",
+      "title": "3D mechanical chassis surface model",
       "mediaType": "image",
       "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
       "video": "",
-      "tilt": "tilt-slight-right",
+      "tilt": "tilt-slight-left",
       "isExtra": true
     }
   ],
@@ -1613,7 +1613,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T16:51:53.899Z",
+  "updatedAt": "2026-12-15T16:51:58.140Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
