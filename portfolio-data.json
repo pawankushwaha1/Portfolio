@@ -679,9 +679,9 @@
     },
     {
       "id": "extrusion",
-      "step": "STEP 05",
-      "tag": "STEP 05 • ADDITIVE FABRICATION",
-      "title": "Precision nozzle extrusion testing",
+      "step": "STEP 9",
+      "tag": "FINS TABLE LAMP",
+      "title": "Using Fusion 360 & 3D Printer",
       "mediaType": "image",
       "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0006.jpg",
       "video": "",
@@ -847,7 +847,10 @@
       "instagram": "https://instagram.com",
       "linkedin": "https://linkedin.com",
       "behance": "https://behance.net",
-      "dribbble": "https://dribbble.com"
+      "dribbble": "https://dribbble.com",
+      "twitter": "https://twitter.com",
+      "youtube": "https://youtube.com",
+      "github": "https://github.com"
     },
     "badges": [
       {
@@ -1621,7 +1624,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T17:27:54.752Z",
+  "updatedAt": "2026-12-15T17:29:20.304Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
