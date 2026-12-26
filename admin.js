@@ -7027,7 +7027,7 @@ function saveAllAdminChanges(showNotification = true) {
       headlineLine2: document.getElementById('aboutHeadline2')?.value.trim() || data.about?.headlineLine2 || 'MAKE IDEAS',
       headlineLine3: document.getElementById('aboutHeadline3')?.value.trim() || data.about?.headlineLine3 || 'TANGIBLE.',
       bioParagraph1: document.getElementById('aboutBio1')?.value.trim() || data.about?.bioParagraph1 || '',
-      bioParagraph2: document.getElementById('aboutBio2')?.value.trim() || data.about?.bioParagraph2 || '',
+      bioParagraph2: (() => { const el = document.getElementById('aboutBio2'); return el ? el.value.trim() : (data.about?.bioParagraph2 || ''); })(),
       statementPhrase: document.getElementById('aboutStatement')?.value.trim() || data.about?.statementPhrase || 'Design. Make. Explore.',
       ctaText: document.getElementById('aboutCtaText')?.value.trim() || data.about?.ctaText || 'MORE ABOUT MY JOURNEY',
       ctaUrl: document.getElementById('aboutCtaUrl')?.value.trim() || data.about?.ctaUrl || 'about.html',

@@ -3330,12 +3330,22 @@ function hydratePortfolioFromData(changedSectionsHint = null) {
     if (hl3 && ab.headlineLine3) hl3.textContent = ab.headlineLine3;
 
     const bioPs = aboutSec.querySelectorAll('.about-bio-text p');
-    if (bioPs && bioPs.length >= 2) {
+    if (bioPs && bioPs.length >= 1) {
       if (ab.bioParagraph1) {
         bioPs[0].innerHTML = ab.bioParagraph1;
+        bioPs[0].style.display = '';
+      } else {
+        bioPs[0].innerHTML = '';
+        bioPs[0].style.display = 'none';
       }
-      if (ab.bioParagraph2) {
-        bioPs[1].innerHTML = ab.bioParagraph2;
+      if (bioPs.length >= 2) {
+        if (ab.bioParagraph2 && ab.bioParagraph2.trim()) {
+          bioPs[1].innerHTML = ab.bioParagraph2;
+          bioPs[1].style.display = '';
+        } else {
+          bioPs[1].innerHTML = '';
+          bioPs[1].style.display = 'none';
+        }
       }
     }
 

@@ -41,7 +41,7 @@
     "headlineLine2": "MAKE IDEAS",
     "headlineLine3": "TANGIBLE.",
     "bioParagraph1": "I'm Pawan Kumar Kushwaha, an Industrial and Product Designer specializing in physical-digital product development, precision CAD hardware, ergonomic furniture, and interactive experiences.",
-    "bioParagraph2": "My approach bridges rigorous design engineering with tactile human satisfaction. From multi-axis CNC fabrication and additive tooling to seamless digital applications, I obsess over every joint, texture, radius, and curve.",
+    "bioParagraph2": "",
     "statementPhrase": "Design. Make. Explore.",
     "ctaText": "MORE ABOUT MY JOURNEY",
     "ctaUrl": "about.html",
@@ -1657,7 +1657,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-26T19:00:01.947Z",
+  "updatedAt": "2026-12-26T19:05:00.000Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",

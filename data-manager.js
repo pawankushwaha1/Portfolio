@@ -310,7 +310,7 @@
       headlineLine2: "MAKE IDEAS",
       headlineLine3: "TANGIBLE.",
       bioParagraph1: "I’m Pawan K. Kushwaha, a designer curious about how things work, how people interact with them, and how thoughtful design can make everyday experiences better.",
-      bioParagraph2: "From sketching and 3D modeling to prototyping and testing, I enjoy turning early ideas into practical solutions. I believe good design begins with understanding people and grows through curiosity, experimentation, and iteration.",
+      bioParagraph2: "",
       statementPhrase: "Design. Make. Explore.",
       ctaText: "MORE ABOUT MY JOURNEY",
       ctaUrl: "about.html",
