@@ -828,13 +828,15 @@
     },
     {
       "id": "g10",
+      "page": 1,
       "col": 3,
       "row": 2,
       "type": "card-square",
-      "src": "assets/images/gallery_studio_camera.png",
+      "mediaType": "image",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/new%20design%20of%20seating%20for%20carpenter1.png",
+      "video": "",
       "caption": "Studio Workbench & Vintage Cameras",
-      "isExtra": false,
-      "page": 1
+      "isExtra": false
     },
     {
       "id": "g11",
@@ -1646,7 +1648,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-26T17:59:32.798Z",
+  "updatedAt": "2026-12-26T18:02:59.527Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
