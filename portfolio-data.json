@@ -814,13 +814,15 @@
     },
     {
       "id": "g9",
+      "page": 1,
       "col": 3,
       "row": 1,
       "type": "card-tall",
-      "src": "assets/images/gallery_stream.jpg",
+      "mediaType": "image",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG20260327111557.jpg",
+      "video": "",
       "caption": "Water Lilies & Sunlit Forest Stream",
-      "isExtra": false,
-      "page": 1
+      "isExtra": false
     },
     {
       "id": "g10",
@@ -1642,7 +1644,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-26T17:54:00.633Z",
+  "updatedAt": "2026-12-26T17:57:08.778Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
