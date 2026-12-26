@@ -733,7 +733,8 @@
       "type": "card-tall",
       "src": "assets/images/gallery_forest.jpg",
       "caption": "Alpine Pine Forest Mountain Landscape",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g2",
@@ -742,7 +743,8 @@
       "type": "card-square",
       "src": "assets/images/gallery_bottles.jpg",
       "caption": "Industrial Design CAD Wireframe Bottles",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g3",
@@ -751,7 +753,8 @@
       "type": "card-tall",
       "src": "assets/images/gallery_peaks.jpg",
       "caption": "Alpine Night Summit & Star Trails",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g4",
@@ -760,14 +763,18 @@
       "type": "card-square",
       "src": "assets/images/gallery_hills.jpg",
       "caption": "Sunlit Alpine Ridge & Evergreen Hills",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g5",
+      "page": 1,
       "col": 2,
       "row": 1,
       "type": "card-square",
-      "src": "assets/images/gallery_astro.png",
+      "mediaType": "image",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/Galaxy%20Tab%20S8%20UltraA.jpg",
+      "video": "",
       "caption": "Milky Way over Frozen Alpine Lake (Astro 2024)",
       "isExtra": false
     },
@@ -778,7 +785,8 @@
       "type": "card-tall",
       "src": "assets/images/gallery_snake_scales.jpg",
       "caption": "Macro Iridescent Green Scales Pattern",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g7",
@@ -787,7 +795,8 @@
       "type": "card-square",
       "src": "assets/images/gallery_vinyl.jpg",
       "caption": "Vintage Vinyl & Analog Audio",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g8",
@@ -796,7 +805,8 @@
       "type": "card-tall",
       "src": "assets/images/gallery_flower.jpg",
       "caption": "Cobalt Botanical Flower Blossom Macro",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g9",
@@ -805,7 +815,8 @@
       "type": "card-tall",
       "src": "assets/images/gallery_stream.jpg",
       "caption": "Water Lilies & Sunlit Forest Stream",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g10",
@@ -814,7 +825,8 @@
       "type": "card-square",
       "src": "assets/images/gallery_studio_camera.png",
       "caption": "Studio Workbench & Vintage Cameras",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g11",
@@ -823,7 +835,8 @@
       "type": "card-tall",
       "src": "assets/images/gallery_cyanotype.jpg",
       "caption": "Cyanotype Printmaking & Vintage Camera",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     },
     {
       "id": "g12",
@@ -832,7 +845,8 @@
       "type": "card-square",
       "src": "assets/images/gallery_moraine_lake.png",
       "caption": "Glacial Moraine Lake Reflections",
-      "isExtra": false
+      "isExtra": false,
+      "page": 1
     }
   ],
   "connect": {
@@ -1624,7 +1638,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-15T17:43:49.756Z",
+  "updatedAt": "2026-12-26T17:43:37.300Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
