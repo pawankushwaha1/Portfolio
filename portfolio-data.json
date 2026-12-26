@@ -752,13 +752,15 @@
     },
     {
       "id": "g3",
+      "page": 1,
       "col": 1,
       "row": 3,
       "type": "card-tall",
-      "src": "assets/images/gallery_peaks.jpg",
+      "mediaType": "image",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/Asset%2048logo%20cream.png",
+      "video": "",
       "caption": "Alpine Night Summit & Star Trails",
-      "isExtra": false,
-      "page": 1
+      "isExtra": false
     },
     {
       "id": "g4",
@@ -1648,7 +1650,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-26T18:16:45.654Z",
+  "updatedAt": "2026-12-26T18:21:33.595Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
