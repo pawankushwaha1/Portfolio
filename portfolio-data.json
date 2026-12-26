@@ -844,13 +844,15 @@
     },
     {
       "id": "g11",
+      "page": 1,
       "col": 3,
       "row": 3,
       "type": "card-tall",
-      "src": "assets/images/gallery_cyanotype.jpg",
+      "mediaType": "image",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG-20250926-WA0006.jpg",
+      "video": "",
       "caption": "Cyanotype Printmaking & Vintage Camera",
-      "isExtra": false,
-      "page": 1
+      "isExtra": false
     },
     {
       "id": "g12",
@@ -1652,7 +1654,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-26T18:22:49.134Z",
+  "updatedAt": "2026-12-26T18:23:18.071Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
