@@ -22,7 +22,7 @@
     showLogoDesktop: true,
     showLogoMobile: true,
     resumeLabel: 'Resume',
-    resumeUrl: 'assets/PORTFOLIO.pdf',
+    resumeUrl: 'assets/Pawan_Kushwaha_Resume.pdf',
     resumeIcon: 'arrow-up-right',
     showResume: true,
     items: [
@@ -914,7 +914,7 @@
       title: "LET'S BUILD SOMETHING EXTRAORDINARY",
       desc: "I'm always open to new opportunities, exciting projects and meaningful collaborations. If you have an idea, a project or just want to say hello — let's talk!",
       email: "pawankushwaha1@gmail.com",
-      resumeUrl: "assets/PORTFOLIO.pdf",
+      resumeUrl: "assets/Pawan_Kushwaha_Resume.pdf",
       mediaType: "image",
       mediaSrc: "assets/images/footer_media.jpg",
       videoSrc: "",

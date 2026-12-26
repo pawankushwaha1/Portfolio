@@ -3788,11 +3788,16 @@ function hydratePortfolioFromData(changedSectionsHint = null) {
       emailLink.textContent = c.email;
     }
 
+    const resolvedResumeUrl = c.resumeUrl || (data.navigation && data.navigation.resumeUrl) || 'assets/Pawan_Kushwaha_Resume.pdf';
     const resumeBtn = document.getElementById('downloadResumeBtn');
     if (resumeBtn) {
-      if (c.resumeUrl) resumeBtn.href = c.resumeUrl;
+      if (resolvedResumeUrl) resumeBtn.href = resolvedResumeUrl;
       const resumeBtnText = resumeBtn.querySelector('span');
       if (resumeBtnText && c.resumeLabel) resumeBtnText.textContent = c.resumeLabel;
+    }
+    const headerResumeBtn = document.getElementById('headerResumeBtn');
+    if (headerResumeBtn && resolvedResumeUrl) {
+      headerResumeBtn.href = resolvedResumeUrl;
     }
 
     if (c.socials) {

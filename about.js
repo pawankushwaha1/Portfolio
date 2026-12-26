@@ -420,7 +420,8 @@ function hydrateAboutPage() {
 
     if (connTitle && c.title) connTitle.textContent = c.title;
     if (connDesc && c.desc) connDesc.textContent = c.desc;
-    if (resumeBtn && c.resumeUrl) resumeBtn.href = c.resumeUrl;
+    const resolvedResumeUrl = c.resumeUrl || (data.navigation && data.navigation.resumeUrl) || 'assets/Pawan_Kushwaha_Resume.pdf';
+    if (resumeBtn && resolvedResumeUrl) resumeBtn.href = resolvedResumeUrl;
 
     const s = c.socials || data.profile?.social || {};
     const ig = document.querySelector('.social-circle-btn[aria-label="Instagram"]');

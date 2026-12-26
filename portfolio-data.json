@@ -875,7 +875,7 @@
     "title": "LET'S BUILD SOMETHING EXTRAORDINARY",
     "desc": "I'm always open to new opportunities, exciting projects and meaningful collaborations. If you have an idea, a project or just want to say hello — let's talk!",
     "email": "kushwahapawan.design@gmail.com",
-    "resumeUrl": "assets/PORTFOLIO.pdf",
+    "resumeUrl": "assets/Pawan_Kushwaha_Resume.pdf",
     "mediaType": "image",
     "mediaSrc": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>",
     "videoSrc": "assets/Video-39694.mp4",
@@ -1107,7 +1107,7 @@
     "showLogoDesktop": true,
     "showLogoMobile": true,
     "resumeLabel": "Resume",
-    "resumeUrl": "assets/PORTFOLIO.pdf",
+    "resumeUrl": "assets/Pawan_Kushwaha_Resume.pdf",
     "resumeIcon": "arrow-up-right",
     "showResume": true,
     "items": [
@@ -1609,9 +1609,9 @@
     },
     {
       "id": "m-resume-pdf",
-      "filename": "PORTFOLIO.pdf",
+      "filename": "Pawan_Kushwaha_Resume.pdf",
       "type": "document",
-      "url": "assets/PORTFOLIO.pdf",
+      "url": "assets/Pawan_Kushwaha_Resume.pdf",
       "thumbnail": "assets/images/card_chassis.jpg",
       "alt": "Pawan Kushwaha Portfolio Resume",
       "caption": "Design & Engineering Resume PDF",
@@ -1660,7 +1660,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-26T18:33:03.850Z",
+  "updatedAt": "2026-12-27T00:10:00.000Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",

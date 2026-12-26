@@ -4926,7 +4926,7 @@ function initConnectManager() {
         emailLabel: document.getElementById('connEmailLabel')?.value.trim() || 'Send an Email',
         email: document.getElementById('connEmail')?.value.trim() || 'pawankushwaha1@gmail.com',
         resumeLabel: document.getElementById('connResumeLabel')?.value.trim() || 'Download Resume',
-        resumeUrl: document.getElementById('connResumeUrl')?.value.trim() || 'assets/PORTFOLIO.pdf',
+        resumeUrl: document.getElementById('connResumeUrl')?.value.trim() || 'assets/Pawan_Kushwaha_Resume.pdf',
         socials: {
           instagram: document.getElementById('connSocialInstagram')?.value.trim() || 'https://instagram.com',
           linkedin: document.getElementById('connSocialLinkedin')?.value.trim() || 'https://linkedin.com',
@@ -4983,7 +4983,7 @@ function loadConnectData() {
   setVal('connEmailLabel', c.emailLabel || 'Send an Email');
   setVal('connEmail', c.email || 'pawankushwaha1@gmail.com');
   setVal('connResumeLabel', c.resumeLabel || 'Download Resume');
-  setVal('connResumeUrl', c.resumeUrl || 'assets/PORTFOLIO.pdf');
+  setVal('connResumeUrl', c.resumeUrl || 'assets/Pawan_Kushwaha_Resume.pdf');
 
   setVal('connSocialInstagram', s.instagram || 'https://instagram.com');
   setVal('connSocialLinkedin', s.linkedin || 'https://linkedin.com');
@@ -7097,7 +7097,7 @@ function saveAllAdminChanges(showNotification = true) {
       emailLabel: document.getElementById('connEmailLabel')?.value.trim() || data.connect?.emailLabel || 'Send an Email',
       email: document.getElementById('connEmail')?.value.trim() || data.connect?.email || 'pawankushwaha1@gmail.com',
       resumeLabel: document.getElementById('connResumeLabel')?.value.trim() || data.connect?.resumeLabel || 'Download Resume',
-      resumeUrl: document.getElementById('connResumeUrl')?.value.trim() || data.connect?.resumeUrl || 'assets/PORTFOLIO.pdf',
+      resumeUrl: document.getElementById('connResumeUrl')?.value.trim() || data.connect?.resumeUrl || 'assets/Pawan_Kushwaha_Resume.pdf',
       socials: {
         instagram: document.getElementById('connSocialInstagram')?.value.trim() || data.connect?.socials?.instagram || 'https://instagram.com',
         linkedin: document.getElementById('connSocialLinkedin')?.value.trim() || data.connect?.socials?.linkedin || 'https://linkedin.com',
