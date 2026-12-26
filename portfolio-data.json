@@ -784,13 +784,15 @@
     },
     {
       "id": "g6",
+      "page": 1,
       "col": 2,
       "row": 2,
       "type": "card-tall",
-      "src": "assets/images/gallery_snake_scales.jpg",
+      "mediaType": "image",
+      "src": "https://fqsetaqpomjreqywwnsr.supabase.co/storage/v1/object/public/Pawan/IMG20260417143143.jpg",
+      "video": "",
       "caption": "Macro Iridescent Green Scales Pattern",
-      "isExtra": false,
-      "page": 1
+      "isExtra": false
     },
     {
       "id": "g7",
@@ -1644,7 +1646,7 @@
       "timestamp": "2026-09-26T20:50:49.223Z"
     }
   ],
-  "updatedAt": "2026-12-26T17:57:12.938Z",
+  "updatedAt": "2026-12-26T17:59:28.938Z",
   "sections": {
     "workTitle": "SELECTED WORK",
     "workSubtitle": "Ideas transformed into meaningful, functional experiences.",
